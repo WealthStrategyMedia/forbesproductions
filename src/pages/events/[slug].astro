@@ -111,7 +111,7 @@ const eventSchema = {
           )}
         </div>
         {!past && (
-          <AffiliateCallout ratePercent={(event as any).affiliateRatePercent} url={event.url} subject="this event" />
+          <AffiliateCallout ratePercent={event.affiliateRatePercent} url={event.url} subject="this event" />
         )}
 
         <div class="poster">

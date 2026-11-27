@@ -122,6 +122,8 @@ export type TweebleEvent = {
   url: string;
   purchaseUrl: string;
   sponsorPackages: SponsorPackage[];
+  /** Null when the seller has set no affiliate rate for the event. */
+  affiliateRatePercent?: number | null;
 };
 
 /**

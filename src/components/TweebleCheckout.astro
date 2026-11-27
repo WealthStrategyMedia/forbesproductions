@@ -12,12 +12,20 @@
  *
  * Stripe.js is loaded lazily, only once someone opens the checkout, so it
  * costs nothing on first paint.
+ *
+ * Mixed baskets: Tweeble's purchase endpoint takes one `ticketTypeId` and one
+ * `quantity` per call, so a basket spanning several ticket types becomes one
+ * Stripe session per type, paid one after another. The queue and the buyer's
+ * details live in `sessionStorage` because Tweeble creates the Stripe session
+ * with a return URL, so Stripe redirects back here rather than calling an
+ * `onComplete` handler — the queue has to survive that navigation. A basket
+ * with a single type never touches storage and behaves exactly as before.
  */
-import { money, type TweebleEvent, type SponsorPackage } from '../lib/tweeble';
+import { money, type TweebleEvent, type SponsorPackage, type TweebleTicket } from '../lib/tweeble';
 
 interface Props {
   event: TweebleEvent;
-  tiers: { id: string; name: string; priceCents: number; includes: string[] }[];
+  tiers: TweebleTicket[];
   sponsorPackages?: SponsorPackage[];
   /** Compact fits inside a listing card; full is the detail page. */
   variant?: 'full' | 'compact';
@@ -41,46 +49,55 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
   data-purchase-url={event.purchaseUrl}
   data-sponsor-base={sponsorBase}
   data-event-title={event.title}
+  data-event-id={event.id}
 >
   <!-- ─────────────────────────────────────────────────────── tickets -->
   {showTickets && (
   <>
   <div class="co-tiers" role="group" aria-label="Ticket types">
     {tiers.map((t, i) => (
-      <label class:list={['tier', t.soldOut && 'is-sold-out']}>
-        <input
-          type="radio"
-          name={`tier-${uid}`}
-          value={t.tier ?? 'general'}
-          checked={i === 0}
-          disabled={t.soldOut}
-          data-tier
-          data-price={t.priceCents}
-          data-ticket-type-id={t.id}
-          data-aff={t.affiliateRatePercent ?? ''}
-        />
-        <span class="tier-main">
-          <span class="tier-name">{t.name}</span>
+      <div class:list={['tier', t.soldOut && 'is-sold-out']}>
+        <div class="tier-main">
+          <span class="tier-name" id={`tname-${uid}-${i}`}>{t.name}</span>
           <span class="tier-price">{t.soldOut ? 'Sold out' : money(t.priceCents)}</span>
-        </span>
+        </div>
+
         {(t.includes?.length ?? 0) > 0 && (
-          <span class="tier-inc">{t.includes!.join(' · ')}</span>
+          <p class="tier-inc">{t.includes!.join(' · ')}</p>
         )}
+
         {t.affiliateRatePercent
-          ? <span class="tier-aff">{t.affiliateRatePercent}% affiliate commission</span>
-          : <span class="tier-aff tier-aff-none">No affiliate commission on this ticket</span>}
-      </label>
+          ? <p class="tier-aff">{t.affiliateRatePercent}% affiliate commission</p>
+          : <p class="tier-aff tier-aff-none">No affiliate commission on this ticket</p>}
+
+        {!t.soldOut && (
+          <div class="qty" role="group" aria-labelledby={`tname-${uid}-${i}`}>
+            <button type="button" class="qty-btn" data-step="-1" aria-label={`One fewer ${t.name}`}>&minus;</button>
+            <input
+              class="qty-input"
+              type="number"
+              min="0"
+              max="10"
+              step="1"
+              value={i === 0 ? 1 : 0}
+              inputmode="numeric"
+              aria-label={`Quantity of ${t.name}`}
+              data-qty
+              data-tier={t.tier ?? 'general'}
+              data-ticket-type-id={t.id}
+              data-ticket-name={t.name}
+              data-price={t.priceCents}
+            />
+            <button type="button" class="qty-btn" data-step="1" aria-label={`One more ${t.name}`}>+</button>
+          </div>
+        )}
+      </div>
     ))}
   </div>
 
-  <div class="co-qty">
-    <label for={`qty-${uid}`}>Tickets</label>
-    <div class="qty">
-      <button type="button" class="qty-btn" data-step="-1" aria-label="One fewer ticket">&minus;</button>
-      <input class="qty-input" id={`qty-${uid}`} type="number" min="1" max="10" step="1" value="1" inputmode="numeric" data-qty />
-      <button type="button" class="qty-btn" data-step="1" aria-label="One more ticket">+</button>
-    </div>
-    <p class="co-total">Total <strong data-total>{money(tiers[0]?.priceCents)}</strong></p>
+  <div class="co-bar">
+    <p class="co-count" data-count-label aria-live="polite">1 ticket</p>
+    <p class="co-total">Total <strong data-total>{money(tiers[0]?.priceCents ?? 0)}</strong></p>
   </div>
 
   <button class="btn btn-lg co-open" type="button" data-open="ticket">
@@ -147,7 +164,13 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
 
     <!-- step 1: who's buying -->
     <form class="cod-form" data-cod-form>
-      <p class="cod-summary" data-cod-summary></p>
+      <div class="cod-summary" data-cod-summary></div>
+
+      <p class="cod-split" data-cod-split hidden>
+        You have picked more than one ticket type. Tweeble issues each type as its own order, so
+        you will be taken through one card payment per type — <strong data-cod-split-n></strong> in
+        all. Your details below are reused for each one.
+      </p>
 
       <div class="cod-grid">
         <p class="field">
@@ -179,6 +202,7 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
 
     <!-- step 2: Stripe's embedded card form -->
     <div class="cod-pay" data-cod-pay hidden>
+      <p class="cod-step" data-cod-step hidden></p>
       <div data-stripe-mount></div>
     </div>
   </div>
@@ -201,15 +225,15 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
   }
 
   .tier:hover { border-color: var(--line-strong); }
-  .tier:has(input:checked) { border-color: rgba(216, 20, 51, 0.6); background: rgba(216, 20, 51, 0.08); }
-  .tier input { position: absolute; opacity: 0; pointer-events: none; }
+  .tier.is-picked { border-color: rgba(216, 20, 51, 0.6); background: rgba(216, 20, 51, 0.08); }
 
   .tier-main { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
   .tier-name { font-family: var(--display); font-size: 1.15rem; }
   .tier-price { font-family: var(--display); font-size: 1.3rem; color: var(--gold-soft); }
-  .tier-inc { font-size: 0.8rem; color: var(--faint); line-height: 1.45; }
+  .tier-inc { margin: 0; font-size: 0.8rem; color: var(--faint); line-height: 1.45; }
 
   .tier-aff {
+    margin: 0;
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -219,12 +243,15 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
 
   .tier-aff-none { color: var(--muted); font-weight: 600; }
 
-  .tier.is-sold-out { opacity: 0.45; cursor: not-allowed; }
+  .tier.is-sold-out { opacity: 0.45; }
   .tier.is-sold-out .tier-price { color: var(--muted); }
 
-  .co-qty { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem 1rem; }
+  .tier .qty { justify-self: start; margin-top: 0.35rem; }
 
-  .co-qty > label {
+  .co-bar { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem 1rem; }
+
+  .co-count {
+    margin: 0;
     font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.2em;
@@ -401,6 +428,8 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
   .cod-x:hover { background: var(--red); border-color: transparent; }
 
   .cod-summary {
+    display: grid;
+    gap: 0.4rem;
     margin: 0;
     padding: 0.7rem 1rem;
     border-radius: var(--r);
@@ -408,6 +437,44 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
     border: 1px solid rgba(217, 178, 106, 0.3);
     font-size: 0.88rem;
     color: var(--gold-soft);
+  }
+
+  .cod-summary :global(.cos-line) { display: flex; justify-content: space-between; gap: 1rem; margin: 0; }
+
+  .cod-summary :global(.cos-sum) {
+    display: flex; justify-content: space-between; gap: 1rem; margin: 0;
+    padding-top: 0.4rem; border-top: 1px solid rgba(217, 178, 106, 0.3);
+    font-weight: 700; color: var(--paper);
+  }
+
+  .cod-split {
+    margin: 0;
+    padding: 0.7rem 1rem;
+    border-radius: var(--r);
+    border: 1px solid var(--line-strong);
+    background: rgba(245, 242, 235, 0.04);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .cod-split strong { color: var(--paper); }
+
+  .cod-step {
+    margin: 0 0 0.9rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .cod-pay :global(.cod-ok) {
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--r);
+    border: 1px solid var(--aff-high);
+    background: var(--aff-high-dim);
+    font-size: 0.95rem;
   }
 
   .cod-form { display: grid; gap: 1.1rem; }
@@ -444,12 +511,14 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
   }
 
   .cod-pay { min-height: 420px; }
+  .cod-pay.is-note { min-height: 0; }
 
   @media (max-width: 560px) {
     .cod-grid { grid-template-columns: 1fr; }
     .co-total { margin-left: 0; width: 100%; }
   }
 </style>
+
 
 <script>
   const STRIPE_JS = 'https://js.stripe.com/v3/';
@@ -469,6 +538,18 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
     return stripeLoader;
   }
 
+  type Line = { ticketTypeId: string; tier: string; name: string; price: number; qty: number };
+  type Buyer = { fullName: string; email: string; phone: string; notes: string };
+  type Basket = { buyer: Buyer; lines: Line[]; index: number };
+
+  /* Marks which checkout started the payment we are returning from, so a
+     `?status=complete` landing only wakes the right instance — an events index
+     page mounts one of these per event. */
+  const LAST_KEY = 'fp-checkout-last';
+
+  const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ENTITIES[c]);
+
   document.querySelectorAll<HTMLElement>('[data-checkout]').forEach((root) => {
     // The dialog is emitted immediately after its root, so pair them up by
     // position rather than grabbing the first one in the document.
@@ -480,37 +561,96 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
     const mount = dialog.querySelector<HTMLElement>('[data-stripe-mount]')!;
     const errorEl = dialog.querySelector<HTMLElement>('[data-cod-error]')!;
     const summaryEl = dialog.querySelector<HTMLElement>('[data-cod-summary]')!;
+    const splitEl = dialog.querySelector<HTMLElement>('[data-cod-split]')!;
+    const splitNEl = dialog.querySelector<HTMLElement>('[data-cod-split-n]')!;
+    const stepEl = dialog.querySelector<HTMLElement>('[data-cod-step]')!;
     const kickerEl = dialog.querySelector<HTMLElement>('[data-cod-kicker]')!;
     const submitBtn = dialog.querySelector<HTMLButtonElement>('[data-cod-submit]')!;
     const sponsorOnly = dialog.querySelectorAll<HTMLElement>('[data-sponsor-only]');
+
     const totalEl = root.querySelector<HTMLElement>('[data-total]');
-    const qtyInput = root.querySelector<HTMLInputElement>('[data-qty]');
+    const countEl = root.querySelector<HTMLElement>('[data-count-label]');
+    const openBtn = root.querySelector<HTMLButtonElement>('[data-open="ticket"]');
+    const qtyInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-qty]'));
+
+    const eventId = root.dataset.eventId || '';
+    const BASKET_KEY = `fp-basket:${eventId}`;
 
     const money = (cents: number) =>
       new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
 
-    const selectedTier = () => root.querySelector<HTMLInputElement>('[data-tier]:checked');
-    const qty = () => (qtyInput ? Math.max(1, Math.min(10, Math.floor(Number(qtyInput.value) || 1))) : 1);
+    /* ───────────────────────────────────────────────────────── basket ─── */
+    const clampQty = (v: unknown) => Math.max(0, Math.min(10, Math.floor(Number(v) || 0)));
 
-    const renderTotal = () => {
-      const t = selectedTier();
-      if (!t || !qtyInput || !totalEl) return;
-      qtyInput.value = String(qty());
-      totalEl.textContent = money(Number(t.dataset.price) * qty());
+    /** The picked ticket types, in the order they are listed. */
+    const lines = (): Line[] =>
+      qtyInputs
+        .map((i) => ({
+          ticketTypeId: i.dataset.ticketTypeId || '',
+          tier: i.dataset.tier || 'general',
+          name: i.dataset.ticketName || 'Ticket',
+          price: Number(i.dataset.price) || 0,
+          qty: clampQty(i.value),
+        }))
+        .filter((l) => l.qty > 0);
+
+    const render = () => {
+      let count = 0;
+      let total = 0;
+      qtyInputs.forEach((i) => {
+        const q = clampQty(i.value);
+        if (i.value !== String(q)) i.value = String(q);
+        i.closest('.tier')?.classList.toggle('is-picked', q > 0);
+        count += q;
+        total += q * (Number(i.dataset.price) || 0);
+      });
+      if (countEl) countEl.textContent = count === 1 ? '1 ticket' : `${count} tickets`;
+      if (totalEl) totalEl.textContent = money(total);
+      if (openBtn) openBtn.disabled = count === 0;
     };
 
-    root.addEventListener('change', renderTotal);
-    root.addEventListener('input', (e) => { if ((e.target as HTMLElement).matches('[data-qty]')) renderTotal(); });
+    const isQty = (t: EventTarget | null) => !!(t as HTMLElement)?.matches?.('[data-qty]');
+    root.addEventListener('input', (e) => { if (isQty(e.target)) render(); });
+    root.addEventListener('change', (e) => { if (isQty(e.target)) render(); });
     root.addEventListener('click', (e) => {
       const step = (e.target as HTMLElement).closest<HTMLElement>('[data-step]');
       if (!step) return;
-      if (!qtyInput) return;
-      qtyInput.value = String(Math.max(1, Math.min(10, qty() + Number(step.dataset.step))));
-      renderTotal();
+      const input = step.closest('.qty')?.querySelector<HTMLInputElement>('[data-qty]');
+      if (!input) return;
+      input.value = String(clampQty(clampQty(input.value) + Number(step.dataset.step)));
+      render();
     });
-    renderTotal();
+    if (qtyInputs.length > 0) render();
 
-    // What the dialog is currently buying.
+    const linesHtml = (ls: Line[]) => {
+      const total = ls.reduce((s, l) => s + l.qty * l.price, 0);
+      const rows = ls
+        .map((l) => `<p class="cos-line"><span>${l.qty} &times; ${esc(l.name)}</span><span>${money(l.qty * l.price)}</span></p>`)
+        .join('');
+      return ls.length > 1
+        ? `${rows}<p class="cos-sum"><span>Total</span><span>${money(total)}</span></p>`
+        : rows;
+    };
+
+    const readBasket = (): Basket | null => {
+      try {
+        const raw = sessionStorage.getItem(BASKET_KEY);
+        const b = raw ? JSON.parse(raw) : null;
+        return b && Array.isArray(b.lines) && b.lines.length > 0 ? (b as Basket) : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const writeBasket = (b: Basket) => {
+      try { sessionStorage.setItem(BASKET_KEY, JSON.stringify(b)); } catch {}
+    };
+
+    const clearBasket = () => {
+      try { sessionStorage.removeItem(BASKET_KEY); } catch {}
+    };
+
+    /* ───────────────────────────────────────────────────────── dialog ─── */
     let mode: 'ticket' | 'sponsor' = 'ticket';
     let sponsorPkg: { id: string; name: string; price: number; url: string } | null = null;
     let checkoutInstance: any = null;
@@ -518,11 +658,23 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
     const resetDialog = () => {
       form.hidden = false;
       payPanel.hidden = true;
+      payPanel.classList.remove('is-note');
       errorEl.hidden = true;
+      stepEl.hidden = true;
+      splitEl.hidden = true;
       mount.innerHTML = '';
       submitBtn.disabled = false;
       submitBtn.textContent = 'Continue to payment';
       if (checkoutInstance) { try { checkoutInstance.destroy(); } catch {} checkoutInstance = null; }
+    };
+
+    const fail = (err: unknown) => {
+      form.hidden = false;
+      payPanel.hidden = true;
+      errorEl.hidden = false;
+      errorEl.textContent = (err as Error)?.message || 'Something went wrong. Please try again.';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Continue to payment';
     };
 
     root.addEventListener('click', (e) => {
@@ -540,14 +692,17 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
           url: opener.dataset.packageUrl!,
         };
         kickerEl.textContent = 'Sponsorship';
-        summaryEl.textContent = `${sponsorPkg.name} — ${money(sponsorPkg.price)}`;
+        summaryEl.innerHTML = `<p class="cos-line"><span>${esc(sponsorPkg.name)}</span><span>${money(sponsorPkg.price)}</span></p>`;
         sponsorOnly.forEach((el) => (el.hidden = false));
       } else {
-        const t = selectedTier()!;
+        const ls = lines();
+        if (ls.length === 0) return;
         sponsorPkg = null;
-        kickerEl.textContent = 'Tickets';
-        const n = qty();
-        summaryEl.textContent = `${n} × ${t.parentElement!.querySelector('.tier-name')!.textContent} — ${money(Number(t.dataset.price) * n)}`;
+        kickerEl.textContent = ls.length > 1 ? 'Tickets · basket' : 'Tickets';
+        summaryEl.innerHTML = linesHtml(ls);
+        // Say up front that several types means several card payments.
+        splitEl.hidden = ls.length < 2;
+        splitNEl.textContent = `${ls.length} payments`;
         sponsorOnly.forEach((el) => (el.hidden = true));
       }
 
@@ -559,6 +714,108 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
     });
     dialog.addEventListener('close', resetDialog);
 
+    /* ──────────────────────────────────────────────────────── payment ─── */
+    const baseBody = (buyer: Buyer) => ({
+      buyer: { mode: 'guest', fullName: buyer.fullName, email: buyer.email },
+      phone: buyer.phone,
+      notes: buyer.notes,
+      returnUrl: `${location.origin}${location.pathname}?status=complete`,
+    });
+
+    const ticketBody = (buyer: Buyer, l: Line) => {
+      const body: Record<string, unknown> = { ...baseBody(buyer), tier: l.tier, quantity: l.qty };
+      // ticketTypeId pins the exact row (an event can have several VIP tiers).
+      if (l.ticketTypeId) body.ticketTypeId = l.ticketTypeId;
+      return body;
+    };
+
+    const showDone = (msg: string) => {
+      form.hidden = true;
+      payPanel.hidden = false;
+      // A note needs none of the room Stripe's iframe is held open for.
+      payPanel.classList.add('is-note');
+      stepEl.hidden = true;
+      mount.innerHTML = `<p class="cod-ok">${esc(msg)}</p>`;
+      // Reached on page load when returning from Stripe, where nothing has
+      // opened the dialog yet.
+      if (!dialog.open) dialog.showModal();
+    };
+
+    /**
+     * POST one order and hand the resulting Stripe session to Embedded
+     * Checkout. `step` is set only while working through a multi-type basket.
+     */
+    async function startPayment(
+      url: string,
+      body: Record<string, unknown>,
+      step: { i: number; n: number; label: string } | null,
+    ) {
+      try { sessionStorage.setItem(LAST_KEY, eventId); } catch {}
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'We could not start the payment. Please try again.');
+
+      form.hidden = true;
+      payPanel.hidden = false;
+      if (step) {
+        stepEl.hidden = false;
+        stepEl.textContent = `Payment ${step.i + 1} of ${step.n} — ${step.label}`;
+      } else {
+        stepEl.hidden = true;
+      }
+
+      // A free or already-settled order never reaches Stripe.
+      if (data.status === 'complete') {
+        if (step) return advanceBasket();
+        showDone(data.message || 'You are registered. Check your email for details.');
+        return;
+      }
+
+      if (!data.clientSecret || !data.publishableKey) {
+        throw new Error('The payment could not be prepared. Please try again.');
+      }
+
+      const Stripe = await loadStripeJs();
+      checkoutInstance = await Stripe(data.publishableKey).initEmbeddedCheckout({ clientSecret: data.clientSecret });
+      checkoutInstance.mount(mount);
+    }
+
+    /** Start the order sitting at the basket's current index. */
+    async function startLine(b: Basket) {
+      const l = b.lines[b.index];
+      summaryEl.innerHTML = linesHtml(b.lines.slice(b.index));
+      await startPayment(root.dataset.purchaseUrl!, ticketBody(b.buyer, l), {
+        i: b.index,
+        n: b.lines.length,
+        label: `${l.qty} × ${l.name}`,
+      });
+    }
+
+    /** Move a multi-type basket on by one order, or finish it off. */
+    async function advanceBasket() {
+      const b = readBasket();
+      if (!b) return;
+      b.index = Number(b.index || 0) + 1;
+
+      if (b.index >= b.lines.length) {
+        clearBasket();
+        const n = b.lines.length;
+        showDone(`All ${n} payments are complete — your ${n} orders are confirmed and the details are on their way to your email.`);
+        return;
+      }
+
+      writeBasket(b);
+      resetDialog();
+      kickerEl.textContent = 'Tickets · basket';
+      if (!dialog.open) dialog.showModal();
+      try { await startLine(b); } catch (err) { fail(err); }
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!form.reportValidity()) return;
@@ -568,64 +825,62 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
       submitBtn.textContent = 'Starting payment…';
 
       const fd = new FormData(form);
-      const body: Record<string, unknown> = {
-        buyer: {
-          mode: 'guest',
-          fullName: String(fd.get('fullName') || ''),
-          email: String(fd.get('email') || ''),
-        },
+      const buyer: Buyer = {
+        fullName: String(fd.get('fullName') || ''),
+        email: String(fd.get('email') || ''),
         phone: String(fd.get('phone') || ''),
         notes: String(fd.get('notes') || ''),
-        returnUrl: `${location.origin}${location.pathname}?status=complete`,
       };
 
-      let url: string;
-      if (mode === 'sponsor' && sponsorPkg) {
-        url = sponsorPkg.url;
-        body.sponsorBusinessDescription = String(fd.get('sponsorBusinessDescription') || '');
-      } else {
-        url = root.dataset.purchaseUrl!;
-        const t = selectedTier()!;
-        body.tier = t.value;
-        // ticketTypeId pins the exact row (an event can have several VIP tiers).
-        if (t.dataset.ticketTypeId) body.ticketTypeId = t.dataset.ticketTypeId;
-        body.quantity = qty();
-      }
+      // Any new checkout invalidates a basket left over from an abandoned one.
+      clearBasket();
 
       try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        const data = await res.json().catch(() => ({}));
-
-        if (!res.ok) throw new Error(data.error || 'We could not start the payment. Please try again.');
-
-        if (data.status === 'complete') {
-          form.hidden = true;
-          payPanel.hidden = false;
-          mount.innerHTML = `<p class="cod-ok">${data.message || 'You are registered. Check your email for details.'}</p>`;
+        if (mode === 'sponsor' && sponsorPkg) {
+          await startPayment(sponsorPkg.url, {
+            ...baseBody(buyer),
+            sponsorBusinessDescription: String(fd.get('sponsorBusinessDescription') || ''),
+          }, null);
           return;
         }
 
-        if (!data.clientSecret || !data.publishableKey) {
-          throw new Error('The payment could not be prepared. Please try again.');
+        const ls = lines();
+        if (ls.length === 0) throw new Error('Choose at least one ticket.');
+
+        // One type is one order: the original single-POST flow, untouched.
+        if (ls.length === 1) {
+          await startPayment(root.dataset.purchaseUrl!, ticketBody(buyer, ls[0]), null);
+          return;
         }
 
-        const Stripe = await loadStripeJs();
-        const stripe = Stripe(data.publishableKey);
-        checkoutInstance = await stripe.initEmbeddedCheckout({ clientSecret: data.clientSecret });
-
-        form.hidden = true;
-        payPanel.hidden = false;
-        checkoutInstance.mount(mount);
+        // Several types: one order each, paid in turn and resumed on return.
+        const basket: Basket = { buyer, lines: ls, index: 0 };
+        writeBasket(basket);
+        await startLine(basket);
       } catch (err) {
-        errorEl.hidden = false;
-        errorEl.textContent = (err as Error).message;
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Continue to payment';
+        clearBasket();
+        fail(err);
       }
     });
+
+    /* ───────────────────────────────────────── returning from Stripe ─── */
+    // Only the instance that renders ticket controls owns a basket, and only
+    // the event whose checkout started the payment reacts to the return.
+    if (qtyInputs.length > 0 && new URLSearchParams(location.search).get('status') === 'complete') {
+      let last: string | null = null;
+      try { last = sessionStorage.getItem(LAST_KEY); } catch {}
+
+      if (last === eventId) {
+        try { sessionStorage.removeItem(LAST_KEY); } catch {}
+        // Drop the marker from the URL so a refresh cannot replay any of this.
+        history.replaceState(null, '', `${location.pathname}${location.hash}`);
+
+        if (readBasket()) {
+          advanceBasket();
+        } else {
+          showDone('Payment received — your order is confirmed and the details are on their way to your email.');
+        }
+      }
+    }
   });
 </script>

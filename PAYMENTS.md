@@ -189,10 +189,37 @@ Detail pages are generated per event by `src/pages/events/[slug].astro` via
 Card details are entered inside Stripe's iframe, so they never touch this site
 or Tweeble's API. Stripe.js is only fetched once someone opens checkout.
 
+### Mixed baskets (GA + VIP in one go)
+
+Every ticket type has its own quantity stepper, and the card shows a running
+total across all of them. What happens on submit depends on how many types
+carry a quantity:
+
+- **One type** — one `POST`, one Stripe session. Exactly the flow above.
+- **Two or more** — Tweeble's purchase endpoint takes a single `ticketTypeId`
+  and `quantity` per call, and there is no cart or `items` array, so the
+  basket becomes **one order per type, paid one after another**. The buyer is
+  told this up front, before they reach a card form.
+
+The queue cannot live in memory: Tweeble creates each Stripe session with a
+return URL, so Stripe **redirects** back here rather than calling an
+`onComplete` handler, and the page reloads between payments. The remaining
+lines and the buyer's details are therefore held in `sessionStorage` under
+`fp-basket:<eventId>`, and `fp-checkout-last` records which event started the
+payment so a `?status=complete` landing only wakes the right checkout (an
+events index page mounts one per event). On return the queue advances by one
+and opens the next payment; when it empties, the buyer gets a confirmation and
+the keys are cleared. Starting any new checkout clears a stale basket first.
+
+If Tweeble ever adds a multi-line purchase call, collapse this back to a single
+`POST`: build the `items` array from `lines()` in `TweebleCheckout.astro` and
+delete `advanceBasket`, `startLine` and the `sessionStorage` plumbing.
+
 ### Still to confirm
 
 - **No live purchase has been tested.** Doing so would charge a real card and
-  create a real order. Run one end to end before promoting the event.
-- `sponsorPackages` is currently **empty** in the feed, so the sponsorship
-  path is built but unexercised. Add packages in Tweeble and they appear on
-  the card and the detail page automatically.
+  create a real order. Run one end to end before promoting the event —
+  including a two-type basket, to see the second payment resume after the
+  first one redirects back.
+- Each order in a mixed basket is charged separately, so the buyer sees one
+  card charge and one confirmation email **per ticket type**.
