@@ -17,7 +17,7 @@
   "locationLabel": "Woodland Hills, CA, United States",
   "fullLocationShown": false,
   "locationDetails": null,
-  "coverImageUrl": "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/file/61678aea-e6c8-4dbd-bb83-615f00db57fe",
+  "coverImageUrl": "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/file/ed507a67-77be-4bd6-a672-7cbee9f7272f",
   "ticketPriceCents": 2500,
   "gaIncludes": [
    "General Access"
@@ -39,7 +39,93 @@
   "capacity": null,
   "ticketsRemaining": null,
   "soldOut": false,
-  "sponsorPackages": [],
+  "sponsorPackages": [
+   {
+    "id": "2b789b1c-7520-45c9-8e9b-219cd6ca3a0d",
+    "name": "Platinum",
+    "priceCents": 500000,
+    "description": "Event branded as The Stained Red Carpet \"Powered by [your brand], Stage & Visibility - 15 minutes of stage time to promote your brand, Magazine - 3 page magazine article in Forbes Hollywood Magazine, Top logo placement on all step & repeat banners and digital promotions, Featured red carpet interview + full media coverage package with over 5 photographers, Social media feature post on IG and FB + Powered by tag on all promo materials leading up to the event, Hashtagging your brand across all social platforms, Press release inclusion, Magazine articles, 25 VIP Tickets (Booth, Popup, or Banner to promote your branding with interviews), Past-event recognition - logo featured in past-event recap video + tagged in reels and stories",
+    "includes": [
+     "Event branded as The Stained Red Carpet \"Powered by [your brand]",
+     "Stage & Visibility - 15 minutes of stage time to promote your brand",
+     "Magazine - 3 page magazine article in Forbes Hollywood Magazine",
+     "Top logo placement on all step & repeat banners and digital promotions",
+     "Featured red carpet interview + full media coverage package with over 5 photographers",
+     "Social media feature post on IG and FB + Powered by tag on all promo materials leading up to the event",
+     "Hashtagging your brand across all social platforms",
+     "Press release inclusion",
+     "Magazine articles",
+     "25 VIP Tickets (Booth, Popup, or Banner to promote your branding with interviews)",
+     "Past-event recognition - logo featured in past-event recap video + tagged in reels and stories"
+    ],
+    "affiliateRatePercent": 20,
+    "includedTickets": 25,
+    "seatsShort": false,
+    "purchaseUrl": "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/events/17961d4d-f56f-4448-aa35-6c3186a4b91d/sponsorships/2b789b1c-7520-45c9-8e9b-219cd6ca3a0d/purchase",
+    "embedUrl": "https://www.tweeble.com/embed/buy/422a013f-a1d9-4563-aeb1-e8dd85e1774b/sponsorship/17961d4d-f56f-4448-aa35-6c3186a4b91d/2b789b1c-7520-45c9-8e9b-219cd6ca3a0d"
+   },
+   {
+    "id": "1cd0e5a8-4876-4fe2-bd7c-f32b0e51c23c",
+    "name": "Gold",
+    "priceCents": 250000,
+    "description": "Stage & Visibility - 10 minutes of stage time to promote your brand or model runway show, Top logo placement on all step & repeat banners and digital promotions, Featured red carpet interview + full media coverage package (photo + video content shared on IG, FB, Youtube), Social media feature post on IG and FB + Powered by tag on all promo materials leading up to the event, Hashtagging your brand across all social platforms, Press release inclusion, Heart of Hollywood magazine article, 4 VIP Tickets + 2 General Admission (Booth, Popup, or Banner to promote your branding with interviews), Past-event recognition - logo featured in past-event recap video + tagged in reels and stories",
+    "includes": [
+     "Stage & Visibility - 10 minutes of stage time to promote your brand or model runway show",
+     "Top logo placement on all step & repeat banners and digital promotions",
+     "Featured red carpet interview + full media coverage package (photo + video content shared on IG, FB, Youtube)",
+     "Social media feature post on IG and FB + Powered by tag on all promo materials leading up to the event",
+     "Hashtagging your brand across all social platforms",
+     "Press release inclusion",
+     "Heart of Hollywood magazine article",
+     "4 VIP Tickets + 2 General Admission (Booth, Popup, or Banner to promote your branding with interviews)",
+     "Past-event recognition - logo featured in past-event recap video + tagged in reels and stories"
+    ],
+    "affiliateRatePercent": 20,
+    "includedTickets": 6,
+    "seatsShort": false,
+    "purchaseUrl": "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/events/17961d4d-f56f-4448-aa35-6c3186a4b91d/sponsorships/1cd0e5a8-4876-4fe2-bd7c-f32b0e51c23c/purchase",
+    "embedUrl": "https://www.tweeble.com/embed/buy/422a013f-a1d9-4563-aeb1-e8dd85e1774b/sponsorship/17961d4d-f56f-4448-aa35-6c3186a4b91d/1cd0e5a8-4876-4fe2-bd7c-f32b0e51c23c"
+   },
+   {
+    "id": "9fe5330d-fe6f-4c60-ae75-0649bddd2e58",
+    "name": "Silver",
+    "priceCents": 120000,
+    "description": "Stage & Visibility - 5 minutes of stage time to promote your brand or model runway show, Logo placement on all step & repeat banners and digital promotions, Featured red carpet interview + full media coverage package (photo + video content shared on IG, FB, Youtube), Social media feature post on IG and FB + Powered by tag on all promo materials leading up to the event, Hashtagging your brand across all social platforms, Article on Medium and Tweeble blog, Exclusive red carpet iterviews, 4 General Admission (Booth, Popup, or Banner to promote your branding with interviews)",
+    "includes": [
+     "Stage & Visibility - 5 minutes of stage time to promote your brand or model runway show",
+     "Logo placement on all step & repeat banners and digital promotions",
+     "Featured red carpet interview + full media coverage package (photo + video content shared on IG, FB, Youtube)",
+     "Social media feature post on IG and FB + Powered by tag on all promo materials leading up to the event",
+     "Hashtagging your brand across all social platforms",
+     "Article on Medium and Tweeble blog",
+     "Exclusive red carpet iterviews",
+     "4 General Admission (Booth, Popup, or Banner to promote your branding with interviews)"
+    ],
+    "affiliateRatePercent": 20,
+    "includedTickets": 4,
+    "seatsShort": false,
+    "purchaseUrl": "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/events/17961d4d-f56f-4448-aa35-6c3186a4b91d/sponsorships/9fe5330d-fe6f-4c60-ae75-0649bddd2e58/purchase",
+    "embedUrl": "https://www.tweeble.com/embed/buy/422a013f-a1d9-4563-aeb1-e8dd85e1774b/sponsorship/17961d4d-f56f-4448-aa35-6c3186a4b91d/9fe5330d-fe6f-4c60-ae75-0649bddd2e58"
+   },
+   {
+    "id": "717b9944-2bbd-43e5-9b0d-90d06e69e6b2",
+    "name": "Bronze",
+    "priceCents": 50000,
+    "description": "Shout out on all digital promotions, Featured red carpet interview + full media coverage, Social media post mentioning your brand as a sponsor (IG and FB), 4 General admission tickets to the event, Exclusive red carpet interviews",
+    "includes": [
+     "Shout out on all digital promotions",
+     "Featured red carpet interview + full media coverage",
+     "Social media post mentioning your brand as a sponsor (IG and FB)",
+     "4 General admission tickets to the event",
+     "Exclusive red carpet interviews"
+    ],
+    "affiliateRatePercent": 20,
+    "includedTickets": 4,
+    "seatsShort": false,
+    "purchaseUrl": "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/events/17961d4d-f56f-4448-aa35-6c3186a4b91d/sponsorships/717b9944-2bbd-43e5-9b0d-90d06e69e6b2/purchase",
+    "embedUrl": "https://www.tweeble.com/embed/buy/422a013f-a1d9-4563-aeb1-e8dd85e1774b/sponsorship/17961d4d-f56f-4448-aa35-6c3186a4b91d/717b9944-2bbd-43e5-9b0d-90d06e69e6b2"
+   }
+  ],
   "tickets": [
    {
     "id": "33f7792a-2f7e-48f5-8122-5064b797b9eb",
@@ -93,7 +179,7 @@
      "Third row VIP stage seating",
      "VIP Access and Red Carpet Interviews"
     ],
-    "priceCents": 0,
+    "priceCents": 4500,
     "quantityRemaining": null,
     "soldOut": false,
     "affiliateRatePercent": null

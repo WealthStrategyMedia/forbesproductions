@@ -73,7 +73,12 @@ export type SponsorPackage = {
   priceCents: number;
   description?: string | null;
   includes?: string[];
-  remaining?: number | null;
+  affiliateRatePercent?: number | null;
+  includedTickets?: number | null;
+  seatsShort?: boolean;
+  /** Tweeble supplies the exact endpoint — prefer it over building one. */
+  purchaseUrl?: string;
+  embedUrl?: string;
 };
 
 export type TweebleEvent = {

@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-04T23:39:02.207Z",
+ "generated": "2026-11-27T19:34:12.234Z",
  "urlToKey": {
   "https://forbesproductions.us/wp-content/uploads/2025/09/FORBES-Blk-Transparent-copy-1.png": "forbes-blk-transparent-copy-1",
   "https://forbesproductions.us/wp-content/uploads/2025/10/ico.png": "ico",
@@ -4156,15 +4156,105 @@
    "key": "event-cover-17961d4d",
    "kind": "image",
    "animated": false,
-   "width": 892,
+   "width": 809,
    "height": 1000,
-   "aspect": 0.892,
+   "aspect": 0.809,
    "thumb": "/media/thumb/event-cover-17961d4d.webp",
    "full": "/media/full/event-cover-17961d4d.webp",
-   "thumbBytes": 161142,
-   "fullBytes": 209632,
+   "thumbBytes": 146212,
+   "fullBytes": 165636,
    "sources": [
-    "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/file/61678aea-e6c8-4dbd-bb83-615f00db57fe"
+    "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/file/ed507a67-77be-4bd6-a672-7cbee9f7272f"
+   ]
+  },
+  "spotlight-comedy-magazine": {
+   "key": "spotlight-comedy-magazine",
+   "kind": "image",
+   "animated": false,
+   "width": 1102,
+   "height": 1427,
+   "aspect": 0.7722,
+   "thumb": "/media/thumb/spotlight-comedy-magazine.webp",
+   "full": "/media/full/spotlight-comedy-magazine.webp",
+   "thumbBytes": 110192,
+   "fullBytes": 190920,
+   "sources": [
+    "supplied in Context/"
+   ]
+  },
+  "spotlight-nsma-award": {
+   "key": "spotlight-nsma-award",
+   "kind": "image",
+   "animated": false,
+   "width": 1024,
+   "height": 1536,
+   "aspect": 0.6667,
+   "thumb": "/media/thumb/spotlight-nsma-award.webp",
+   "full": "/media/full/spotlight-nsma-award.webp",
+   "thumbBytes": 148878,
+   "fullBytes": 246552,
+   "sources": [
+    "supplied in Context/"
+   ]
+  },
+  "spotlight-medium-cover": {
+   "key": "spotlight-medium-cover",
+   "kind": "image",
+   "animated": false,
+   "width": 1023,
+   "height": 1537,
+   "aspect": 0.6656,
+   "thumb": "/media/thumb/spotlight-medium-cover.webp",
+   "full": "/media/full/spotlight-medium-cover.webp",
+   "thumbBytes": 143122,
+   "fullBytes": 237904,
+   "sources": [
+    "supplied in Context/"
+   ]
+  },
+  "spotlight-talent-voice-legacy": {
+   "key": "spotlight-talent-voice-legacy",
+   "kind": "image",
+   "animated": false,
+   "width": 1024,
+   "height": 1536,
+   "aspect": 0.6667,
+   "thumb": "/media/thumb/spotlight-talent-voice-legacy.webp",
+   "full": "/media/full/spotlight-talent-voice-legacy.webp",
+   "thumbBytes": 88604,
+   "fullBytes": 143884,
+   "sources": [
+    "supplied in Context/"
+   ]
+  },
+  "spotlight-indie-night": {
+   "key": "spotlight-indie-night",
+   "kind": "image",
+   "animated": false,
+   "width": 1206,
+   "height": 2102,
+   "aspect": 0.5737,
+   "thumb": "/media/thumb/spotlight-indie-night.webp",
+   "full": "/media/full/spotlight-indie-night.webp",
+   "thumbBytes": 57494,
+   "fullBytes": 132170,
+   "sources": [
+    "supplied in Context/"
+   ]
+  },
+  "spotlight-natasha-award": {
+   "key": "spotlight-natasha-award",
+   "kind": "image",
+   "animated": false,
+   "width": 1080,
+   "height": 1350,
+   "aspect": 0.8,
+   "thumb": "/media/thumb/spotlight-natasha-award.webp",
+   "full": "/media/full/spotlight-natasha-award.webp",
+   "thumbBytes": 140888,
+   "fullBytes": 248332,
+   "sources": [
+    "supplied in Context/"
    ]
   }
  }

@@ -78,7 +78,7 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
           <li>
             <span class="sp-name">{p.name}</span>
             <span class="sp-price">{money(p.priceCents)}</span>
-            <button class="btn btn-sm btn-ghost" type="button" data-open="sponsor" data-package-id={p.id} data-package-name={p.name} data-package-price={p.priceCents}>
+            <button class="btn btn-sm btn-ghost" type="button" data-open="sponsor" data-package-id={p.id} data-package-name={p.name} data-package-price={p.priceCents} data-package-url={p.purchaseUrl ?? `${sponsorBase}/${p.id}/purchase`}>
               Sponsor
             </button>
           </li>
@@ -378,7 +378,7 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
 
     // What the dialog is currently buying.
     let mode: 'ticket' | 'sponsor' = 'ticket';
-    let sponsorPkg: { id: string; name: string; price: number } | null = null;
+    let sponsorPkg: { id: string; name: string; price: number; url: string } | null = null;
     let checkoutInstance: any = null;
 
     const resetDialog = () => {
@@ -403,6 +403,7 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
           id: opener.dataset.packageId!,
           name: opener.dataset.packageName!,
           price: Number(opener.dataset.packagePrice),
+          url: opener.dataset.packageUrl!,
         };
         kickerEl.textContent = 'Sponsorship';
         summaryEl.textContent = `${sponsorPkg.name} — ${money(sponsorPkg.price)}`;
@@ -446,7 +447,7 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
 
       let url: string;
       if (mode === 'sponsor' && sponsorPkg) {
-        url = `${root.dataset.sponsorBase}/${sponsorPkg.id}/purchase`;
+        url = sponsorPkg.url;
         body.sponsorBusinessDescription = String(fd.get('sponsorBusinessDescription') || '');
       } else {
         url = root.dataset.purchaseUrl!;

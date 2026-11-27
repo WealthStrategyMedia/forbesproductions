@@ -224,6 +224,29 @@ records.push(await emit(
   await cropTop(path.join(C, 'Photos', 'natasha_movie', 'natasha_poster.jpeg'), 1222),
 ));
 
+/*
+ * 3b. Spotlight replacements — magazine covers, award art and red carpet
+ * press shots supplied Nov 2026, swapped into the home page rail in place of
+ * six candid event photos.
+ */
+const SPOTLIGHT = [
+  ['spotlight-comedy-magazine', 'IMG_6536.PNG'],
+  ['spotlight-nsma-award', 'IMG_6245.PNG'],
+  ['spotlight-medium-cover', 'IMG_5200.JPG'],
+  ['spotlight-talent-voice-legacy', 'IMG_4981.PNG'],
+  ['spotlight-indie-night', 'IMG_4866.JPG'],
+  ['spotlight-natasha-award', 'Golden_Hollywood_Award_Instagram_1080x1350.jpg'],
+];
+
+for (const [key, file] of SPOTLIGHT) {
+  const src = path.join(C, 'Photos', file);
+  if (!fs.existsSync(src)) {
+    console.warn(`skipped ${key}: ${file} not found`);
+    continue;
+  }
+  records.push(await emit(key, sharp(src).rotate()));
+}
+
 // 4. Partner marks, pulled from tweeble.com/branding (their own canonical
 //    files) and relit for the dark shell.
 const BRANDING = SCRATCH ? path.join(SCRATCH, 'tweeble') : null;

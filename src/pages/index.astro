@@ -22,10 +22,22 @@ import galleries from '../data/galleries.json';
 const hero = asset('great-2-red-carpet');
 
 const spotlight = [
-  'great-2-red-carpet', 'models-red-carpet-sexy', 'audience-great-shot', 'fashion-show-2025',
-  'guys-fashion-show-stage', 'red-carpet-bike', 'girls-swimsuits-show-stage-mansion',
-  'shows-guests-and-models', 'photo-copy-7', 'event-1', 'audience-sept-28-2025',
-  'fashion-runway-guys', 'model-red-carpet', 'great-5-copy',
+  // Kept: the eight frames marked to stay. Replaced: six candid shots swapped
+  // for the supplied magazine covers, award art and press photography.
+  'great-2-red-carpet',            // Brooke — first red carpet
+  'spotlight-comedy-magazine',
+  'models-red-carpet-sexy',        // Kookaburra model lineup
+  'spotlight-nsma-award',
+  'audience-great-shot',
+  'spotlight-medium-cover',
+  'guys-fashion-show-stage',       // men on stage, the Mansion
+  'spotlight-talent-voice-legacy',
+  'photo-copy-7',                  // Brooke interviewed, with mic
+  'spotlight-indie-night',
+  'audience-sept-28-2025',
+  'spotlight-natasha-award',
+  'fashion-runway-guys',           // men on the runway, Comedy Château
+  'great-5-copy',                  // Brooke — last red carpet
 ];
 
 const teaser = [...galleries.items.redcarpet.slice(0, 8), ...galleries.items.fashion.slice(0, 4)];
