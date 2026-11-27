@@ -178,6 +178,36 @@ export const natasha = {
   pitchDeck: '/media/file/official-escape-to-america-pitch-proposal-copy.pdf',
 };
 
+/**
+ * The long-form biography, supplied Nov 2026. Split into `lead` (always shown
+ * on the home page) and `more` (behind the "Read full bio" disclosure) so the
+ * section opens the page without burying it in text.
+ */
+export const bio = {
+  kicker: 'The rise of a multi-talented entertainment powerhouse',
+  headline: 'Brooke Forbes',
+  portrait: 'headshot-3-1',
+  lead: [
+    'Brooke Forbes is an award-winning actress, producer, comedian and founder of Forbes Productions LLC, and the recipient of eight awards — including the National Social Media Award for Entertainment & Media, recognising her impact on the industry through creative storytelling and audience engagement.',
+    "In an industry where versatility is rare and authenticity is priceless, Brooke Forbes continues to emerge as one of entertainment's most dynamic rising stars. An award-winning performer, producer, entrepreneur, author and philanthropist, Forbes has built a career defined by resilience, creativity and an unwavering commitment to inspiring others.",
+  ],
+  more: [
+    'An eight-time award winner originally from Canada, Brooke Forbes has established herself as a true triple threat — singer, dancer and actress — while simultaneously leading successful ventures as CEO of Forbes Productions, The Stained Red Carpet and Forbes Comedy Magazine. Her growing influence across film, television, live entertainment, publishing and charitable initiatives reflects a career that transcends traditional industry boundaries.',
+    "As a published author, SAG-AFTRA actor, stand-up comedian, singer, dancer and producer, Forbes continues to captivate audiences with her unique blend of humour, heart and determination. Her upcoming feature film, Natasha: Escape to America, based on her remarkable true story, showcases her ability to transform life's greatest challenges into compelling entertainment. The project is currently in pre-production and is anticipated as one of her most personal and inspiring creative works to date.",
+    "Forbes has shared stages and comedy lineups with some of the industry's most recognisable talents, including Bill Burr, Tom Arnold, Paul Rodriguez and notable Saturday Night Live alumni. Her work has earned prestigious recognition, including Best Female Comedian honours and Best Actor awards, further cementing her reputation as a versatile performer capable of excelling across multiple entertainment disciplines.",
+    'Her career has also placed her before distinguished audiences, including performances for a President of the United States, the Prince of Monaco and the Prince of Morocco through her original Broadway-style productions. Her acclaimed "Ray of Light" Madonna Tribute has entertained audiences worldwide, including members of the Canadian Armed Forces and the USO.',
+    'Yet beyond the spotlight, Forbes remains deeply committed to service. Through celebrity comedy events, fundraising productions and community outreach initiatives, she has supported numerous organisations dedicated to veterans, women in crisis, homelessness, youth development, animal welfare and healthcare advocacy. Her belief that entertainment should uplift communities continues to be a guiding principle throughout her career.',
+    'Adding to her impressive list of accomplishments, Brooke is also a certified Kundalini Yoga instructor, helping others discover wellness, mindfulness and personal empowerment. Whether performing on stage, producing groundbreaking content, mentoring emerging artists or giving back to causes close to her heart, Forbes exemplifies what it means to lead with purpose.',
+    'As Hollywood continues to evolve, Brooke Forbes stands at the intersection of creativity, entrepreneurship and inspiration — a rising star whose journey serves as a reminder that success belongs to those willing to dream boldly, work relentlessly and never give up on their vision.',
+    'With numerous film, television, publishing and live entertainment projects on the horizon, one thing is clear: the best is yet to come for Brooke Forbes.',
+  ],
+  quotes: [
+    "The world doesn't need another copy — it needs the unique gift only you can bring.",
+    'Every expert was once a beginner who dared to take the first step.',
+    'Success is not reserved for the most talented; it belongs to those who refuse to quit.',
+  ],
+} as const;
+
 export const brooke = {
   role: 'Creator / Producer / Writer / Actor',
   headline: 'Creating Art with Heart',

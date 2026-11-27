@@ -7,11 +7,12 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/sync-events.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "media:optimize": "node scripts/optimize-media.mjs",
-    "media:manifest": "node scripts/build-manifest.mjs"
+    "media:manifest": "node scripts/build-manifest.mjs",
+    "events:sync": "node scripts/sync-events.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

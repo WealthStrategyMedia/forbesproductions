@@ -1,0 +1,139 @@
+/**
+ * Tweeble contact-form integration.
+ *
+ * The form *definition* is fetched once at build time and baked into the page,
+ * which keeps the contact page static and instant. The *submission* happens at
+ * runtime straight from the browser to Tweeble.
+ *
+ * Because the definition is baked in, editing the form in Tweeble needs a
+ * redeploy to show up. Point a Tweeble webhook at a Netlify build hook if that
+ * should be automatic.
+ *
+ * If the fetch fails (Tweeble down, network blip on the build runner) we fall
+ * back to the committed snapshot in src/data/tweeble-contact-form.json rather
+ * than failing the build and taking the contact page offline.
+ */
+import snapshot from '../data/tweeble-contact-form.json';
+
+export type TweebleField = {
+  id: string;
+  preset?: string;
+  type: string;
+  label: string;
+  placeholder?: string;
+  required?: boolean;
+  helpText?: string;
+  options?: string[];
+};
+
+export type TweebleForm = {
+  id: string;
+  name: string;
+  description: string | null;
+  submitLabel: string;
+  successMessage: string;
+  fields: TweebleField[];
+  submitUrl: string;
+  embedScriptUrl?: string;
+};
+
+export const CONTACT_FORM_URL =
+  'https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/contact-forms/c1b65c99-dd16-44a4-b6d2-ff3061798c01';
+
+/** Types that carry no input and are rendered as copy rather than a control. */
+export const STATIC_FIELD_TYPES = new Set(['heading', 'paragraph']);
+
+export async function getContactForm(): Promise<{ form: TweebleForm; live: boolean }> {
+  try {
+    const res = await fetch(CONTACT_FORM_URL, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const form = (await res.json()) as TweebleForm;
+    if (!form?.submitUrl || !Array.isArray(form.fields)) throw new Error('unexpected payload shape');
+
+    return { form, live: true };
+  } catch (err) {
+    console.warn(
+      `[tweeble] contact form fetch failed (${(err as Error).message}) — using the committed snapshot.`,
+    );
+    return { form: snapshot as TweebleForm, live: false };
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────── events ── */
+
+import eventsSnapshot from '../data/tweeble-events.json';
+
+export type SponsorPackage = {
+  id: string;
+  name: string;
+  priceCents: number;
+  description?: string | null;
+  includes?: string[];
+  remaining?: number | null;
+};
+
+export type TweebleEvent = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  descriptionHtml: string;
+  eventDate: string;
+  endAt: string | null;
+  dateLabel: string;
+  isPast: boolean;
+  isOngoing: boolean;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  locationLabel: string;
+  coverImageUrl: string | null;
+  coverKey: string | null;
+  ticketPriceCents: number;
+  gaIncludes: string[];
+  vipEnabled: boolean;
+  vipPriceCents: number | null;
+  vipIncludes: string[];
+  url: string;
+  purchaseUrl: string;
+  sponsorPackages: SponsorPackage[];
+};
+
+/**
+ * Events come from the snapshot written by scripts/sync-events.mjs during the
+ * prebuild, never from a live fetch inside Astro — that keeps `astro build`
+ * free of network calls and the pages fully static.
+ */
+export const tweebleEvents = eventsSnapshot as unknown as TweebleEvent[];
+
+/** `isPast` is computed by Tweeble at fetch time, so re-derive from the date. */
+export const isEventPast = (ev: TweebleEvent): boolean =>
+  ev.isPast || (ev.endAt ? new Date(ev.endAt) : new Date(ev.eventDate)).getTime() < Date.now();
+
+export const upcomingTweebleEvents = () => tweebleEvents.filter((e) => !isEventPast(e));
+export const pastTweebleEvents = () => tweebleEvents.filter((e) => isEventPast(e));
+
+export const money = (cents: number | null | undefined, currency = 'USD') =>
+  cents == null
+    ? null
+    : new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: cents % 100 === 0 ? 0 : 2 })
+        .format(cents / 100);
+
+/** Ticket tiers, flattened from the event's GA/VIP fields. */
+export function ticketTiers(ev: TweebleEvent) {
+  const tiers = [
+    { id: 'general', name: 'General Admission', priceCents: ev.ticketPriceCents, includes: ev.gaIncludes ?? [] },
+  ];
+  if (ev.vipEnabled && ev.vipPriceCents != null) {
+    tiers.push({ id: 'vip', name: 'VIP', priceCents: ev.vipPriceCents, includes: ev.vipIncludes ?? [] });
+  }
+  return tiers;
+}
+
+export const purchaseUrlFor = (ev: TweebleEvent) => ev.purchaseUrl;
+export const sponsorPurchaseUrl = (ev: TweebleEvent, packageId: string) =>
+  `https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/events/${ev.id}/sponsorships/${packageId}/purchase`;

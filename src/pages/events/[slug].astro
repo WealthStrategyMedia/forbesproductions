@@ -1,0 +1,240 @@
+---
+/**
+ * Event detail page, generated per Tweeble event at build time.
+ *
+ * Content and pricing come from the feed; ticket and sponsorship purchase
+ * both complete on this page via TweebleCheckout (Stripe Embedded Checkout —
+ * no redirect off-site).
+ */
+import Base from '../../layouts/Base.astro';
+import TweebleCheckout from '../../components/TweebleCheckout.astro';
+import PartnerStrip from '../../components/PartnerStrip.astro';
+import { asset, maybeAsset } from '../../lib/media';
+import { tweebleEvents, isEventPast, money, ticketTiers, type TweebleEvent } from '../../lib/tweeble';
+
+export function getStaticPaths() {
+  return (tweebleEvents as TweebleEvent[]).map((event) => ({
+    params: { slug: event.slug },
+    props: { event },
+  }));
+}
+
+const { event } = Astro.props as { event: TweebleEvent };
+
+const past = isEventPast(event);
+const cover = maybeAsset(event.coverKey) ?? asset('great-2-red-carpet');
+const tiers = ticketTiers(event);
+
+const eventSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: event.title,
+  description: (event.description || '').slice(0, 400),
+  startDate: event.eventDate,
+  endDate: event.endAt ?? undefined,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  image: event.coverImageUrl ?? undefined,
+  location: {
+    '@type': 'Place',
+    name: event.locationLabel,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: event.city ?? undefined,
+      addressRegion: event.state ?? undefined,
+      addressCountry: event.country ?? undefined,
+    },
+  },
+  offers: tiers.map((t) => ({
+    '@type': 'Offer',
+    name: t.name,
+    price: (t.priceCents / 100).toFixed(2),
+    priceCurrency: 'USD',
+    availability: past ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+    url: `https://forbesproductions.us/events/${event.slug}`,
+  })),
+  organizer: { '@type': 'Organization', name: 'Forbes Productions US', url: 'https://forbesproductions.us' },
+};
+---
+
+<Base
+  title={event.title}
+  description={(event.description || '').replace(/\s+/g, ' ').slice(0, 180)}
+  ogImage={cover.full}
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(eventSchema)} />
+
+  <section class:list={['ehero', 'grain', past && 'is-past']}>
+    <div class="ehero-bg" aria-hidden="true">
+      <img src={cover.full} width={cover.width} height={cover.height} alt="" fetchpriority="high" decoding="async" />
+    </div>
+
+    <div class="wrap">
+      <div class="ehero-inner">
+        <p class="eyebrow">Forbes Productions &amp; The Stained Red Carpet</p>
+        <h1>{event.title}</h1>
+
+        {past && <p class="past-flag">This event has taken place.</p>}
+
+        <dl class="ehero-meta">
+          <div><dt>Date</dt><dd>{event.dateLabel}</dd></div>
+          <div><dt>Location</dt><dd>{event.locationLabel}</dd></div>
+          {!past && <div><dt>Tickets</dt><dd>From {money(Math.min(...tiers.map((t) => t.priceCents)))}</dd></div>}
+        </dl>
+
+        <div class="btn-row">
+          {past ? (
+            <a class="btn btn-lg btn-ghost" href="/gallery#redcarpet">See the photos</a>
+          ) : (
+            <>
+              <a class="btn btn-lg" href="#tickets">Purchase Tickets</a>
+              <a class="btn btn-lg btn-ghost" href="#sponsor">Sponsor This Event</a>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap detail">
+      <div class="detail-copy prose" data-reveal set:html={event.descriptionHtml} />
+
+      <aside class="detail-buy" id="tickets" data-reveal style="--reveal-delay:110ms">
+        <div class="buy-card card">
+          <h2 class="buy-h">{past ? 'Ticket tiers' : 'Get Tickets'}</h2>
+          {past ? (
+            <p class="buy-closed">Sales have closed for this event.</p>
+          ) : (
+            <TweebleCheckout event={event} tiers={tiers} sponsorPackages={event.sponsorPackages} />
+          )}
+        </div>
+        <div class="poster">
+          <img src={cover.full} width={cover.width} height={cover.height} alt={`${event.title} poster`} loading="lazy" decoding="async" sizes="(max-width: 1000px) 90vw, 34vw" />
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {!past && (
+    <section class="section band" id="sponsor">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">Sponsorship</p>
+          <h2>Put Your Brand on the Carpet</h2>
+        </div>
+        <div class="sponsor-wrap" data-reveal>
+          {event.sponsorPackages.length > 0 ? (
+            <TweebleCheckout event={event} tiers={tiers} sponsorPackages={event.sponsorPackages} />
+          ) : (
+            <p class="sponsor-none card">
+              Sponsorship packages for this event have not been published yet. Add them in Tweeble and
+              they appear here automatically — in the meantime,
+              <a href="/contact"> talk to us about sponsoring</a>.
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <PartnerStrip title="Our Partners" eyebrow="Powered by" />
+</Base>
+
+<style>
+  .ehero { position: relative; padding-block: clamp(4rem, 10vw, 8rem); overflow: hidden; isolation: isolate; }
+  .ehero-bg { position: absolute; inset: 0; z-index: -2; }
+
+  .ehero-bg img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 28%;
+    filter: saturate(1.02) brightness(0.62);
+  }
+
+  .is-past .ehero-bg img { filter: grayscale(1) brightness(0.6); }
+
+  .ehero::before {
+    content: '';
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(70% 80% at 14% 40%, rgba(216, 20, 51, 0.3) 0%, transparent 62%),
+      linear-gradient(100deg, rgba(8, 7, 11, 0.94) 0%, rgba(8, 7, 11, 0.86) 44%, rgba(8, 7, 11, 0.58) 74%, rgba(8, 7, 11, 0.16) 100%),
+      linear-gradient(180deg, rgba(8, 7, 11, 0.45) 0%, transparent 20%, transparent 58%, var(--ink) 100%);
+  }
+
+  .ehero-inner { position: relative; max-width: 72rem; }
+  .ehero h1 { font-size: clamp(2rem, 1.1rem + 3.4vw, 4.2rem); }
+
+  .ehero-inner .eyebrow,
+  .ehero-meta dt,
+  .ehero-meta dd,
+  .past-flag { text-shadow: 0 1px 14px rgba(4, 3, 6, 0.9), 0 0 3px rgba(4, 3, 6, 0.6); }
+  .ehero h1 { text-shadow: 0 2px 44px rgba(4, 3, 6, 0.65); }
+
+  .past-flag {
+    display: inline-block;
+    margin: 0 0 1.5rem;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgba(245, 242, 235, 0.07);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .ehero-meta {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.1rem 2rem; margin: 1.75rem 0; padding-block: 1.5rem;
+    border-block: 1px solid var(--line);
+  }
+
+  .ehero-meta div { display: grid; gap: 0.25rem; }
+  .ehero-meta dt { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+  .ehero-meta dd { margin: 0; font-size: 0.95rem; color: var(--muted); }
+
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  /* Tweeble supplies rich HTML; keep it inside the site's type scale. */
+  .detail-copy :global(h1),
+  .detail-copy :global(h2) { font-size: clamp(1.4rem, 2vw, 2rem); color: var(--paper); margin-top: 1.8em; }
+  .detail-copy :global(h3) { font-size: clamp(1.15rem, 1.5vw, 1.4rem); color: var(--paper); margin-top: 1.6em; }
+  .detail-copy :global(h1:first-child),
+  .detail-copy :global(h2:first-child) { margin-top: 0; }
+  .detail-copy :global(ul), .detail-copy :global(ol) { padding-left: 1.2em; }
+  .detail-copy :global(li) { margin-bottom: 0.45em; }
+  .detail-copy :global(a) { color: var(--gold-soft); }
+  .detail-copy :global(strong) { color: var(--paper); }
+  .detail-copy :global(img) { border-radius: var(--r); margin: 1.5rem 0; }
+
+  .detail-buy { position: sticky; top: calc(var(--header-h) + 1.25rem); display: grid; gap: 1.25rem; }
+  .buy-card { padding: clamp(1.25rem, 2.4vw, 1.9rem); display: grid; gap: 1.1rem; }
+
+  .buy-h {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .buy-closed { margin: 0; color: var(--faint); font-size: 0.9rem; }
+
+  .poster { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .poster img { width: 100%; height: auto; display: block; }
+
+  .band { background: var(--ink-2); border-block: 1px solid var(--line); }
+
+  .sponsor-none {
+    margin: 0; padding: clamp(1.25rem, 2.4vw, 2rem);
+    border-style: dashed; color: var(--muted); font-size: 0.95rem;
+  }
+  .sponsor-none a { color: var(--gold-soft); }
+
+  @media (max-width: 1000px) {
+    .detail { grid-template-columns: 1fr; }
+    .detail-buy { position: static; }
+  }
+</style>

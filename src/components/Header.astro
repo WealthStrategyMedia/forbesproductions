@@ -2,22 +2,26 @@
 import { nav, navCta, site } from '../data/site';
 import { asset } from '../lib/media';
 
-const logo = asset('forbes-wordmark-gold');
+const logo = asset('forbes-mark');
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
+
+/*
+ * Split navigation around a centred logo. The list is halved rather than
+ * hand-written so adding an item to `nav` keeps the two sides balanced.
+ */
+const half = Math.ceil(nav.length / 2);
+const navLeft = nav.slice(0, half);
+const navRight = nav.slice(half);
 ---
 
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="hdr" id="site-header" data-header>
   <div class="hdr-inner wrap">
-    <a class="brand" href="/" aria-label={`${site.name} — home`}>
-      <img src={logo.full} width={logo.width} height={logo.height} alt={site.name} fetchpriority="high" decoding="async" />
-    </a>
-
-    <nav class="nav" aria-label="Main">
+    <nav class="nav nav-left" aria-label="Main">
       <ul>
-        {nav.map((item) => (
+        {navLeft.map((item) => (
           <li>
             <a href={item.href} class:list={['nav-link', isActive(item.href) && 'is-active']} aria-current={isActive(item.href) ? 'page' : undefined}>
               {item.label}
@@ -27,13 +31,30 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       </ul>
     </nav>
 
-    <div class="hdr-actions">
-      <a class="btn btn-sm hdr-cta" href="/events">Events</a>
-      <a class="nav-link hdr-contact" href={navCta.href}>{navCta.label}</a>
-      <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" data-burger>
-        <span></span><span></span><span></span>
-      </button>
-    </div>
+    <a class="brand" href="/" aria-label={`${site.name} — home`}>
+      <img src={logo.full} width={logo.width} height={logo.height} alt={site.name} fetchpriority="high" decoding="async" />
+    </a>
+
+    <nav class="nav nav-right" aria-label="Main, continued">
+      <ul>
+        {navRight.map((item) => (
+          <li>
+            <a href={item.href} class:list={['nav-link', isActive(item.href) && 'is-active']} aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href={navCta.href} class:list={['nav-pill', isActive(navCta.href) && 'is-active']} aria-current={isActive(navCta.href) ? 'page' : undefined}>
+            {navCta.label}
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" data-burger>
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </header>
 
@@ -70,39 +91,48 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     border-bottom-color: var(--line);
   }
 
+  /*
+   * Three columns with equal 1fr sides keep the logo optically dead-centre in
+   * the viewport regardless of how wide either nav group happens to be.
+   */
   .hdr-inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: clamp(1rem, 3vw, 2.75rem);
+    gap: clamp(1rem, 2.5vw, 2.5rem);
     width: 100%;
   }
 
   .brand {
-    flex: none;
+    grid-column: 2;
     display: block;
     line-height: 0;
+    justify-self: center;
   }
 
   .brand img {
     width: auto;
-    height: clamp(38px, 3.6vw, 54px);
-    /* Artwork is already white-on-transparent despite the "Blk" filename. */
+    /* Mark only, no tagline — 3.86:1. Sized to leave ~18px of air above and
+       below inside the bar at every breakpoint. */
+    height: clamp(42px, 3.8vw, 58px);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75));
   }
 
-  .nav {
-    flex: 1;
-    min-width: 0;
-  }
+  .nav { min-width: 0; }
+  .nav-left { grid-column: 1; }
+  .nav-right { grid-column: 3; }
 
   .nav ul {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: clamp(0.5rem, 1.5vw, 1.6rem);
+    gap: clamp(0.5rem, 1.4vw, 1.5rem);
     margin: 0;
     padding: 0;
     list-style: none;
   }
+
+  .nav-left ul { justify-content: flex-end; }
+  .nav-right ul { justify-content: flex-start; }
 
   .nav li { margin: 0; }
 
@@ -138,14 +168,23 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
   .nav-link.is-active::after { transform: scaleX(1); }
   .nav-link.is-active { color: var(--paper); }
 
-  .hdr-actions {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
+  .nav-pill {
+    display: inline-block;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--paper);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease);
   }
 
-  .hdr-contact { display: none; }
+  .nav-pill:hover,
+  .nav-pill.is-active { background: var(--red); border-color: transparent; color: #fff; }
 
   .burger {
     display: none;
@@ -179,13 +218,14 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
   /* ------------------------------------------------------------- mobile -- */
   @media (max-width: 1180px) {
     .nav { display: none; }
-    .hdr-inner { justify-content: space-between; }
-    .burger { display: flex; }
-    .hdr-cta { display: none; }
+    /* Burger is absolutely placed so the centre column — and the logo in it —
+       stays centred on the viewport rather than being pushed left. */
+    .hdr-inner { grid-template-columns: 1fr auto 1fr; }
+    .burger { display: flex; grid-column: 3; justify-self: end; }
   }
 
   @media (min-width: 1181px) {
-    .hdr-contact { display: inline-block; }
+    .burger { display: none; }
   }
 
   .mnav {

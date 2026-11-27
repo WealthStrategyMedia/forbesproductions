@@ -82,14 +82,20 @@ export const partners = [
   { name: 'Relief Alliance', media: 'relief-alliance-logo', href: 'https://reliefalliance.org/' },
   { name: 'Tweeble', media: 'tweeble-logo', href: 'https://tweeble.com' },
   { name: 'Wealth Strategy Media', media: 'wsm', href: 'https://wealthstrategymedia.com/' },
-  { name: 'McNally Software', media: 'untitled-270-x-60-px-1-1', href: 'https://mcnallysoftware.com/' },
   { name: 'Malibu Education', media: 'malibu-education-logo', href: null },
   { name: 'Maurice Samuels', media: 'maurice-samuels-1', href: null },
   { name: 'SG Promotions', media: 'sg-promotions-1', href: null },
   { name: 'EPS Security', media: 'eps-security', href: null },
-  { name: 'The Kookaburra Lounge', media: 'c3ca135c-a47a-43b4-972a-18ac7b88e9e1-1-photoroom-2-1-1', href: null },
-  { name: 'Partner', media: 'logo-1-1', href: null },
 ] as const;
+
+/*
+ * Removed from the strip:
+ *   untitled-270-x-60-px-1-1        McNally Software — still credited in the footer
+ *   c3ca135c-…-photoroom-2-1-1      a second Relief Alliance mark (duplicate of row 1)
+ *   logo-1-1                        a second Wealth Strategy Media mark (duplicate)
+ * The last two were originally mislabelled here as "The Kookaburra Lounge" and
+ * "Partner"; they are duplicates of logos already in the list.
+ */
 
 export const credits = {
   developer: { name: 'McNally Software', href: 'https://mcnallysoftware.com/' },

@@ -158,6 +158,55 @@ records.push(await emit(
 ));
 
 /*
+ * 1b. The horizontal "FORBES" lockup — the one actually used in the header.
+ *
+ * Supplied as a PNG this time, so keying the white out is clean: there are no
+ * JPEG block artifacts to turn into a grey halo the way the stacked mark did.
+ *
+ * Content bands measured in the source (1094x405):
+ *     20–285   FORBES
+ *    298–331   BROOKE FORBES PRODUCTIONS
+ *    343–382   www.forbesproductions.us   <- cropped off
+ * The URL is redundant on the site's own header. `relightDark` is off here:
+ * the tagline is gold with a black outline, and recolouring that outline to
+ * ivory would ring the gold lettering in white.
+ */
+records.push(await emit(
+  'forbes-lockup',
+  await keyWhiteBackground(path.join(C, 'Logo', 'Logo_Forbes_Horizontal.png'), { relightDark: false })
+    .then(async (p) => {
+      // Two passes: sharp applies trim before extract within one chain, which
+      // would leave the crop out of bounds.
+      const cropped = await sharp(await p.png().toBuffer())
+        .extract({ left: 0, top: 0, width: 1094, height: 338 })
+        .png().toBuffer();
+      return sharp(cropped).trim({ threshold: 2 });
+    }),
+  { lossless: true, maxWidth: 1100 },
+));
+
+/*
+ * 1c. "FORBES" on its own, for the header.
+ *
+ * The tagline is gold outlined in black. Below roughly 100px of total logo
+ * height its band is under 10px tall and the outline swallows the gold, so it
+ * reads as a smudge. A header cannot be 100px of logo, so the header gets the
+ * mark alone (crisp at 56px) and the footer keeps the full lockup, where there
+ * is room for the tagline to be legible.
+ */
+records.push(await emit(
+  'forbes-mark',
+  await (async () => {
+    const lockup = await fsp.readFile(path.join(OUT_FULL, 'forbes-lockup.webp'));
+    // 266–277 is the blank band between the wordmark and the tagline in the
+    // lockup; cutting at 272 keeps every glyph whole with a little air below.
+    const cropped = await sharp(lockup).extract({ left: 0, top: 0, width: 1050, height: 272 }).png().toBuffer();
+    return sharp(cropped).trim({ threshold: 2 });
+  })(),
+  { lossless: true, maxWidth: 1100 },
+));
+
+/*
  * NOT SHIPPED: natasha_logo.jpeg.
  *
  * The scan-button artifact sits directly across the "Escape to America" stamp

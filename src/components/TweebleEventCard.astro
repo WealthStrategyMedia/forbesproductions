@@ -1,0 +1,136 @@
+---
+/**
+ * Listing card for a Tweeble event. Visually identical to the original
+ * EventCard — same frame, badge, meta rows and CTA row — but fed from the
+ * Tweeble feed, and carrying ticket/sponsor actions inline so a visitor can
+ * buy straight from the listing.
+ */
+import { asset, maybeAsset } from '../lib/media';
+import { isEventPast, money, ticketTiers, type TweebleEvent } from '../lib/tweeble';
+import TweebleCheckout from './TweebleCheckout.astro';
+
+interface Props {
+  event: TweebleEvent;
+  variant?: 'full' | 'compact';
+  /** Show the inline buy controls. Off for the homepage teaser. */
+  showCheckout?: boolean;
+}
+
+const { event, variant = 'full', showCheckout = true } = Astro.props;
+
+const past = isEventPast(event);
+const cover = maybeAsset(event.coverKey) ?? asset('great-2-red-carpet');
+const tiers = ticketTiers(event);
+const from = money(Math.min(...tiers.map((t) => t.priceCents)));
+---
+
+<article class:list={['ev', 'card', `ev-${variant}`, past && 'is-past']}>
+  <a class="ev-media" href={`/events/${event.slug}`} tabindex="-1" aria-hidden="true">
+    <img src={cover.full} width={cover.width} height={cover.height} alt="" loading="lazy" decoding="async" sizes="(max-width: 900px) 92vw, 46vw" />
+    <span class="ev-badge">{past ? 'Past event' : 'Upcoming'}</span>
+  </a>
+
+  <div class="ev-body">
+    <p class="eyebrow eyebrow-plain">Forbes Productions &amp; The Stained Red Carpet</p>
+    <h3 class="ev-title"><a href={`/events/${event.slug}`}>{event.title}</a></h3>
+
+    <dl class="ev-meta">
+      <div><dt>Date</dt><dd>{event.dateLabel}</dd></div>
+      <div><dt>Location</dt><dd>{event.locationLabel}</dd></div>
+      {!past && from && <div><dt>Tickets</dt><dd>From {from}</dd></div>}
+    </dl>
+
+    {past || !showCheckout ? (
+      <div class="btn-row ev-actions">
+        <a class="btn" href={`/events/${event.slug}`}>View Event</a>
+        {!past && <a class="btn btn-ghost" href={`/events/${event.slug}#tickets`}>Purchase Tickets</a>}
+        {past && <a class="btn btn-ghost" href="/gallery#redcarpet">See the photos</a>}
+      </div>
+    ) : (
+      <div class="ev-buy">
+        <TweebleCheckout event={event} tiers={tiers} sponsorPackages={event.sponsorPackages} variant="compact" />
+        <a class="link-arrow ev-detail" href={`/events/${event.slug}`}>
+          Full event details
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+        </a>
+      </div>
+    )}
+  </div>
+</article>
+
+<style>
+  .ev {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .ev:hover { box-shadow: var(--shadow-lift); }
+
+  .ev:not(.is-past) {
+    border-color: rgba(216, 20, 51, 0.38);
+    box-shadow: 0 0 0 1px rgba(216, 20, 51, 0.06), var(--shadow);
+  }
+
+  .ev-media { position: relative; display: block; min-height: 320px; overflow: hidden; }
+
+  .ev-media img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.9s var(--ease);
+  }
+
+  .ev:hover .ev-media img { transform: scale(1.04); }
+
+  .ev-badge {
+    position: absolute; top: 1.1rem; left: 1.1rem;
+    padding: 0.35rem 0.9rem; border-radius: 999px;
+    background: var(--red); color: #fff;
+    font-size: 0.64rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  }
+
+  .ev-body { display: grid; align-content: center; gap: 0.6rem; padding: clamp(1.5rem, 2.8vw, 2.5rem); }
+
+  .ev-title { margin: 0; font-size: clamp(1.5rem, 2.2vw, 2.2rem); }
+  .ev-title a { text-decoration: none; }
+  .ev-title a:hover { color: var(--gold-soft); }
+
+  .ev-meta {
+    display: grid; gap: 0.7rem;
+    margin: 1.1rem 0 0.4rem; padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .ev-meta div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; }
+
+  .ev-meta dt {
+    font-size: 0.66rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); padding-top: 0.22em;
+  }
+
+  .ev-meta dd { margin: 0; font-size: 0.93rem; color: var(--muted); }
+
+  .ev-actions { margin-top: 1rem; }
+  .ev-buy { margin-top: 1.1rem; display: grid; gap: 0.9rem; }
+  .ev-detail { justify-self: start; }
+
+  /* ----------------------------------------------------------- past ---- */
+  .is-past .ev-media img { filter: grayscale(1) contrast(1.04) brightness(0.86); }
+  .is-past:hover .ev-media img { filter: grayscale(1) contrast(1.06) brightness(0.95); }
+
+  .is-past .ev-badge {
+    background: rgba(245, 242, 235, 0.14);
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    backdrop-filter: blur(6px);
+  }
+
+  .is-past .ev-meta dt { color: var(--faint); }
+  .is-past { opacity: 0.94; }
+
+  @media (max-width: 900px) {
+    .ev { grid-template-columns: 1fr; }
+    .ev-media { min-height: 0; aspect-ratio: 4 / 3; }
+    .ev-meta div { grid-template-columns: 1fr; gap: 0.15rem; }
+  }
+</style>

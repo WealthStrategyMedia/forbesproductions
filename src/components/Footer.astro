@@ -3,7 +3,7 @@ import { site, socials, extraSocials, footerNav, credits, causes, poweredBy } fr
 import { asset } from '../lib/media';
 import SocialIcon from './SocialIcon.astro';
 
-const logo = asset('forbes-wordmark-gold');
+const logo = asset('forbes-lockup');
 const causeLogos = causes.map((cause) => ({ cause, a: asset(cause.media) }));
 const tweeble = asset(poweredBy.media);
 const year = new Date().getFullYear();
@@ -113,8 +113,11 @@ const year = new Date().getFullYear();
 
   .ftr-brand img {
     width: auto;
-    height: 56px;
-    margin-bottom: 1.25rem;
+    /* Full lockup including the tagline — at this size the tagline reads,
+       which it does not at header scale. */
+    height: clamp(78px, 7vw, 104px);
+    margin-bottom: 1.4rem;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
   }
 
   .ftr-tag {

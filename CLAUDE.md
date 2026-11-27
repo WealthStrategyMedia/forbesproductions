@@ -40,8 +40,14 @@ title/description/canonical, and pages without exactly one `<h1>`. Run it before
 
 ## Payment and form flows are intentionally broken
 
-Ticket checkout, sponsorship checkout and all four enquiry forms are rendered but inert, pending a
-Tweeble integration. Each shows a `PendingNotice`. **Do not "fix" them into working submissions.**
+Ticket checkout, sponsorship checkout and the sponsor/press/training enquiry forms are rendered but
+inert, pending Tweeble. Each shows a `PendingNotice`. **Do not "fix" them into working submissions.**
+
+**Live, not stubbed:** the contact form, the events feed, and ticket/sponsor checkout.
+
+The **contact form** It uses `TweebleForm.astro`, not `StubForm.astro`:
+the field definition is fetched from Tweeble at build time (with a committed fallback snapshot) and
+submissions post straight to Tweeble from the browser.
 [PAYMENTS.md](PAYMENTS.md) lists all nine stubs and exactly what to change when Tweeble lands.
 
 ## Gotchas discovered the hard way
@@ -63,3 +69,9 @@ Tweeble integration. Each shows a `PendingNotice`. **Do not "fix" them into work
 - Events carry `status: 'upcoming' | 'past'`. Past events are greyscale listing
   cards with no ticket CTAs — see PAYMENTS.md. Do not hard-code a single event;
   pages read `upcomingEvents` / `pastEvents`.
+
+- Events are pulled from Tweeble by `scripts/sync-events.mjs` as a prebuild step, not fetched inside
+  Astro. Pages read `tweebleEvents` / `upcomingTweebleEvents()` from `src/lib/tweeble.ts`. The
+  legacy February event still lives in `src/data/event.ts` with its own bespoke page.
+- Checkout mounts Stripe Embedded Checkout on our page from Tweeble's `clientSecret`. Never build a
+  card input by hand — card data must stay inside Stripe's iframe.

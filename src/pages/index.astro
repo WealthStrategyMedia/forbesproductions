@@ -9,8 +9,14 @@ import PartnerStrip from '../components/PartnerStrip.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
 import { asset } from '../lib/media';
 import { site } from '../data/site';
-import { press, services, natasha, brooke } from '../data/content';
-import { upcomingEvents } from '../data/event';
+import { press, services, natasha, brooke, bio } from '../data/content';
+import { upcomingEvents, pastEvents } from '../data/event';
+import TweebleEventCard from '../components/TweebleEventCard.astro';
+import { upcomingTweebleEvents } from '../lib/tweeble';
+
+const liveUpcoming = upcomingTweebleEvents();
+
+const featuredEvent = upcomingEvents[0] ?? pastEvents[0];
 import galleries from '../data/galleries.json';
 
 const hero = asset('great-2-red-carpet');
@@ -48,9 +54,8 @@ const featured = press.slice(0, 3);
         </div>
 
         <dl class="hero-stats">
-          <div><dt>Award-winning</dt><dd>6× actress, writer &amp; producer</dd></div>
+          <div><dt>Award-winning</dt><dd>8× actress, writer &amp; producer</dd></div>
           <div><dt>Feature film</dt><dd>Natasha: Escape to America</dd></div>
-          <div><dt>Purpose</dt><dd>Proceeds support Relief Alliance</dd></div>
         </dl>
       </div>
 
@@ -93,31 +98,41 @@ const featured = press.slice(0, 3);
     <PhotoRail items={spotlight} context="Stained Red Carpet" label="Spotlight moments" />
   </section>
 
-  <!-- ─────────────────────────────────────────────────────────── intro -->
+  <!-- ─────────────────────────────────────────────────────────── bio -->
   <section class="section intro">
-    <div class="wrap intro-grid">
-      <div data-reveal>
-        <p class="eyebrow">From screen to stage</p>
-        <h2>Brooke Forbes shines with heart, humour and the visionary touch of Forbes Productions.</h2>
+    <div class="wrap bio-grid">
+      <div class="bio-copy" data-reveal>
+        <p class="eyebrow">{bio.kicker}</p>
+        <h2>{bio.headline}</h2>
+
+        <div class="prose bio-lead">
+          {bio.lead.map((p) => <p>{p}</p>)}
+        </div>
+
+        {/* <details> keeps the full text readable with JavaScript disabled
+            and gives keyboard users a real control for free. */}
+        <details class="bio-more">
+          <summary>
+            <span class="bio-more-open">Read full bio</span>
+            <span class="bio-more-close">Show less</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </summary>
+          <div class="prose bio-rest">
+            {bio.more.map((p) => <p>{p}</p>)}
+            <ul class="bio-quotes">
+              {bio.quotes.map((q) => <li>&ldquo;{q}&rdquo;</li>)}
+            </ul>
+          </div>
+        </details>
+
+        <div class="btn-row">
+          <a class="btn btn-ghost" href="/brooke-forbes">Meet Brooke</a>
+          <a class="btn btn-ghost" href="/about">About Forbes Productions</a>
+        </div>
       </div>
 
-      <div class="prose intro-body" data-reveal style="--reveal-delay:120ms">
-        <p>
-          Brooke Forbes is a <strong>6× award-winning actress, comedian, writer and producer</strong> whose magnetic
-          energy and undeniable talent have made her one of Hollywood&rsquo;s most captivating forces. With a gift for
-          blending heartfelt emotion and comedic brilliance, Brooke brings depth, laughter and humanity to every role
-          she takes on.
-        </p>
-        <p>
-          Through her company, <strong>Forbes Productions</strong>, Brooke creates and stars in powerful films,
-          award-winning original musicals, celebrity comedy stand-up shows and red carpet events that inspire and
-          entertain audiences worldwide. Guided by compassion and creativity, her work shines with purpose — proving
-          that entertainment can uplift, unite and give back to the world.
-        </p>
-        <div class="btn-row">
-          <a class="btn btn-ghost" href="/about">Learn more</a>
-          <a class="btn btn-ghost" href="/brooke-forbes">Meet Brooke</a>
-        </div>
+      <div class="bio-portrait" data-reveal style="--reveal-delay:120ms">
+        <Figure media={bio.portrait} alt="Brooke Forbes" fit="auto" large sizes="(max-width: 1000px) 80vw, 34vw" />
       </div>
     </div>
   </section>
@@ -127,14 +142,14 @@ const featured = press.slice(0, 3);
     <div class="wrap">
       <div class="section-head split" data-reveal>
         <div>
-          <p class="eyebrow">{upcomingEvents.length ? 'Next on the carpet' : 'Most recent'}</p>
-          <h2>{upcomingEvents.length ? 'Upcoming Event' : 'Latest Event'}</h2>
+          <p class="eyebrow">{liveUpcoming.length ? 'Next on the carpet' : 'Most recent'}</p>
+          <h2>{liveUpcoming.length ? 'Upcoming Event' : 'Latest Event'}</h2>
         </div>
-        {!upcomingEvents.length && (
+        {!liveUpcoming.length && (
           <p class="lede">New dates are announced on the events page — and to the list first.</p>
         )}
       </div>
-      <div data-reveal><EventCard variant="compact" /></div>
+      <div data-reveal>{liveUpcoming.length > 0 ? <TweebleEventCard event={liveUpcoming[0]} variant="compact" showCheckout={false} /> : <EventCard variant="compact" event={featuredEvent} />}</div>
     </div>
   </section>
 
@@ -470,15 +485,78 @@ const featured = press.slice(0, 3);
 
   .intro { background: linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%); }
 
-  .intro-grid {
+  .bio-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
     gap: clamp(2rem, 5vw, 5rem);
     align-items: start;
   }
 
-  .intro-grid h2 { font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3.2rem); }
-  .intro-body .btn-row { margin-top: 1.9rem; }
+  .bio-copy h2 { font-size: clamp(2.2rem, 1.3rem + 3vw, 4.2rem); margin-bottom: 1.25rem; }
+  .bio-lead { font-size: clamp(1.02rem, 0.98rem + 0.22vw, 1.14rem); }
+
+  .bio-more { margin-top: 1.5rem; }
+
+  .bio-more > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    cursor: pointer;
+    list-style: none;
+    padding: 0.7em 1.5em;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    transition: background 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease);
+  }
+
+  .bio-more > summary::-webkit-details-marker { display: none; }
+  .bio-more > summary:hover { background: rgba(217, 178, 106, 0.1); border-color: var(--gold); }
+  .bio-more > summary svg { transition: transform 0.3s var(--ease); }
+
+  .bio-more[open] > summary svg { transform: rotate(180deg); }
+  .bio-more[open] .bio-more-open { display: none; }
+  .bio-more:not([open]) .bio-more-close { display: none; }
+
+  .bio-rest { margin-top: 1.75rem; animation: bio-in 0.45s var(--ease); }
+
+  @keyframes bio-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .bio-quotes {
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .bio-quotes li {
+    margin: 0;
+    padding-left: 1.3rem;
+    border-left: 2px solid var(--gold);
+    font-family: var(--display);
+    font-style: italic;
+    font-size: clamp(1.02rem, 1.4vw, 1.3rem);
+    color: var(--gold-soft);
+  }
+
+  .bio-copy .btn-row { margin-top: 2rem; }
+
+  .bio-portrait :global(.fig) {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+
 
   .event-band { background: var(--ink-2); border-block: 1px solid var(--line); }
 
@@ -604,7 +682,9 @@ const featured = press.slice(0, 3);
   .cta-inner .btn-row { justify-content: center; }
 
   @media (max-width: 1000px) {
-    .intro-grid, .film-grid, .brooke-grid, .channel { grid-template-columns: 1fr; }
+    .bio-grid, .film-grid, .brooke-grid, .channel { grid-template-columns: 1fr; }
+    .bio-portrait { max-width: 420px; }
+    .bio-portrait :global(.fig) { position: static; }
     .brooke-portrait { max-width: 480px; }
   }
 </style>

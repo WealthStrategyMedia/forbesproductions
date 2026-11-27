@@ -4,6 +4,11 @@ import PageHero from '../../components/PageHero.astro';
 import EventCard from '../../components/EventCard.astro';
 import PhotoGrid from '../../components/PhotoGrid.astro';
 import { event, upcomingEvents, pastEvents, nextEventPlaceholder } from '../../data/event';
+import TweebleEventCard from '../../components/TweebleEventCard.astro';
+import { upcomingTweebleEvents, pastTweebleEvents } from '../../lib/tweeble';
+
+const liveUpcoming = upcomingTweebleEvents();
+const livePast = pastTweebleEvents();
 import galleries from '../../data/galleries.json';
 
 const pastNight = [...galleries.items.redcarpet.slice(0, 6), ...galleries.items.fashion.slice(0, 6)];
@@ -27,8 +32,10 @@ const pastNight = [...galleries.items.redcarpet.slice(0, 6), ...galleries.items.
         <h2>Next on the Carpet</h2>
       </div>
 
-      {upcomingEvents.length > 0 ? (
-        <div data-reveal><EventCard /></div>
+      {liveUpcoming.length > 0 ? (
+        <div class="ev-list" data-reveal>
+          {liveUpcoming.map((ev) => <TweebleEventCard event={ev} />)}
+        </div>
       ) : (
         <div class="placeholder card" data-reveal>
           <p class="eyebrow eyebrow-plain">{nextEventPlaceholder.eyebrow}</p>
@@ -62,7 +69,7 @@ const pastNight = [...galleries.items.redcarpet.slice(0, 6), ...galleries.items.
     </div>
   </section>
 
-  {pastEvents.length > 0 && (
+  {(livePast.length + pastEvents.length) > 0 && (
     <section class="section band">
       <div class="wrap">
         <div class="section-head split" data-reveal>
@@ -70,9 +77,12 @@ const pastNight = [...galleries.items.redcarpet.slice(0, 6), ...galleries.items.
             <p class="eyebrow">Archive</p>
             <h2>Past Events</h2>
           </div>
-          <p class="lede">{pastEvents.length} event{pastEvents.length === 1 ? '' : 's'} in the books.</p>
+          <p class="lede">{livePast.length + pastEvents.length} event{(livePast.length + pastEvents.length) === 1 ? '' : 's'} in the books.</p>
         </div>
-        <div data-reveal><EventCard /></div>
+        <div class="ev-list" data-reveal>
+          {livePast.map((ev) => <TweebleEventCard event={ev} />)}
+          {pastEvents.map((ev) => <EventCard event={ev} />)}
+        </div>
       </div>
     </section>
   )}
@@ -138,6 +148,8 @@ const pastNight = [...galleries.items.redcarpet.slice(0, 6), ...galleries.items.
   }
 
   .quick-v { font-family: var(--display); font-size: 1.25rem; }
+
+  .ev-list { display: grid; gap: clamp(1rem, 2vw, 1.75rem); }
 
   .placeholder {
     display: grid;

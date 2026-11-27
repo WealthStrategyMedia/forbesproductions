@@ -1,14 +1,17 @@
 ---
 import { asset } from '../lib/media';
-import { event } from '../data/event';
+import { event as defaultEvent } from '../data/event';
 
 interface Props {
   /** 'full' is the events-page listing card; 'compact' is the homepage teaser. */
   variant?: 'full' | 'compact';
+  /** Any entry from `events`. Defaults to the Stained Red Carpet record. */
+  event?: typeof defaultEvent | Record<string, any>;
 }
-const { variant = 'full' } = Astro.props;
+const { variant = 'full', event = defaultEvent } = Astro.props;
 const a = asset(event.hero);
 const isPast = event.status === 'past';
+const billing: string[] = (event as any).billing ?? [];
 ---
 
 <article class:list={['ev', 'card', `ev-${variant}`, isPast && 'is-past']}>
@@ -18,9 +21,15 @@ const isPast = event.status === 'past';
   </a>
 
   <div class="ev-body">
-    <p class="eyebrow eyebrow-plain">Presented by Forbes Productions &amp; Relief Alliance</p>
+    <p class="eyebrow eyebrow-plain">Presented by {event.presentedBy}</p>
     <h3 class="ev-title"><a href={`/events/${event.slug}`}>{event.title}</a></h3>
     <p class="ev-sub">{event.subtitle}</p>
+
+    {billing.length > 0 && (
+      <ul class="ev-tags">
+        {billing.map((t) => <li>{t}</li>)}
+      </ul>
+    )}
 
     <dl class="ev-meta">
       <div>
@@ -158,6 +167,36 @@ const isPast = event.status === 'past';
   .ev-meta dd { margin: 0; font-size: 0.93rem; color: var(--muted); }
 
   .ev-actions { margin-top: 1rem; }
+
+  .ev-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ev-tags li {
+    margin: 0;
+    padding: 0.28rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* An upcoming event keeps full colour and gets a warm edge so it clearly
+     outranks the greyscale archive cards beside it. */
+  .ev:not(.is-past) {
+    border-color: rgba(216, 20, 51, 0.38);
+    box-shadow: 0 0 0 1px rgba(216, 20, 51, 0.06), var(--shadow);
+  }
+
+  .ev:not(.is-past) .ev-media img { filter: saturate(1.04); }
 
   .ev-compact .ev-actions .btn:nth-child(3) { display: none; }
 

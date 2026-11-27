@@ -1,0 +1,335 @@
+---
+/**
+ * A live Tweeble contact form, styled to match the rest of the site.
+ *
+ * The field list is rendered from the definition fetched at build time; the
+ * submit posts straight to Tweeble's `submitUrl` from the browser. The payload
+ * shape is flat — keyed by Tweeble's own field ids — plus the `website_url`
+ * honeypot and `sourceUrl`, matching their embed script exactly.
+ *
+ * Unlike StubForm (still used by the sponsor, press and training enquiries)
+ * this one really sends.
+ */
+import { STATIC_FIELD_TYPES, type TweebleForm } from '../lib/tweeble';
+
+interface Props {
+  form: TweebleForm;
+  title?: string;
+  note?: string;
+}
+
+const { form, title, note } = Astro.props;
+const fields = form.fields.filter((f) => !STATIC_FIELD_TYPES.has(f.type));
+
+/** Reproduces the previous layout: everything half-width except the message. */
+const isWide = (type: string) => ['textarea', 'checkboxes', 'radio', 'checkbox'].includes(type);
+
+/**
+ * Only emit input types we know how to style. Anything unexpected from
+ * Tweeble degrades to a plain text box rather than an invalid attribute.
+ */
+const INPUT_TYPES = ['text', 'email', 'tel', 'url', 'date', 'number'] as const;
+type InputType = (typeof INPUT_TYPES)[number];
+const inputType = (t: string): InputType =>
+  (INPUT_TYPES as readonly string[]).includes(t) ? (t as InputType) : 'text';
+---
+
+<form
+  class="sform"
+  id="tweeble-contact"
+  data-tweeble-form
+  data-submit-url={form.submitUrl}
+  data-success={form.successMessage}
+  novalidate
+>
+  {title && <h3 class="sform-title">{title}</h3>}
+  {note && <p class="sform-note">{note}</p>}
+
+  <div class="sform-grid">
+    {fields.map((f) => {
+      const fid = `tw-${f.id}`;
+      const wide = isWide(f.type);
+
+      if (f.type === 'textarea') {
+        return (
+          <p class="field full">
+            <label for={fid}>{f.label}{f.required && <span class="req" aria-hidden="true">*</span>}</label>
+            <textarea id={fid} name={f.id} rows={5} placeholder={f.placeholder} required={f.required}></textarea>
+            {f.helpText && <span class="help">{f.helpText}</span>}
+          </p>
+        );
+      }
+
+      if (f.type === 'select') {
+        return (
+          <p class:list={['field', wide ? 'full' : 'half']}>
+            <label for={fid}>{f.label}{f.required && <span class="req" aria-hidden="true">*</span>}</label>
+            <select id={fid} name={f.id} required={f.required}>
+              <option value="">Please choose…</option>
+              {(f.options ?? []).map((o) => <option value={o}>{o}</option>)}
+            </select>
+            {f.helpText && <span class="help">{f.helpText}</span>}
+          </p>
+        );
+      }
+
+      if (f.type === 'checkboxes' || f.type === 'radio') {
+        return (
+          <fieldset class="field full checks">
+            <legend>{f.label}{f.required && <span class="req" aria-hidden="true">*</span>}</legend>
+            <div class="checks-grid">
+              {(f.options ?? []).map((o, i) => (
+                <label class="check" for={`${fid}-${i}`}>
+                  <input type={f.type === 'radio' ? 'radio' : 'checkbox'} id={`${fid}-${i}`} name={f.id} value={o} />
+                  <span>{o}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        );
+      }
+
+      if (f.type === 'checkbox') {
+        return (
+          <p class="field full consent">
+            <label class="check" for={fid}>
+              <input type="checkbox" id={fid} name={f.id} required={f.required} />
+              <span>{f.label}</span>
+            </label>
+          </p>
+        );
+      }
+
+      return (
+        <p class:list={['field', wide ? 'full' : 'half']}>
+          <label for={fid}>{f.label}{f.required && <span class="req" aria-hidden="true">*</span>}</label>
+          <input
+            type={inputType(f.type)}
+            id={fid}
+            name={f.id}
+            placeholder={f.placeholder}
+            required={f.required}
+            autocomplete={f.preset === 'full_name' ? 'name' : f.preset === 'email' ? 'email' : f.preset === 'phone' ? 'tel' : undefined}
+          />
+          {f.helpText && <span class="help">{f.helpText}</span>}
+        </p>
+      );
+    })}
+  </div>
+
+  {/* Tweeble's spam honeypot — must stay empty and must stay out of the tab
+      order and the accessibility tree. */}
+  <div class="hp" aria-hidden="true">
+    <label for="tw-website_url">Leave this field empty</label>
+    <input type="text" id="tw-website_url" name="website_url" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="sform-foot">
+    <button class="btn btn-lg" type="submit" data-submit>{form.submitLabel}</button>
+    <p class="sform-privacy">
+      By sending this you agree to our <a href="/privacy-policy">Privacy Policy</a>.
+    </p>
+  </div>
+
+  <p class="sform-result" data-form-result role="status" aria-live="polite" hidden></p>
+</form>
+
+<style>
+  .sform { display: grid; gap: 1.5rem; }
+  .sform-title { margin: 0; }
+  .sform-note { margin: 0; color: var(--muted); font-size: 0.92rem; max-width: 60ch; }
+
+  .sform-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem 1.25rem;
+  }
+
+  .field { margin: 0; display: grid; gap: 0.5rem; }
+  .field.full { grid-column: 1 / -1; }
+  .field.half { grid-column: span 1; }
+
+  label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .req { color: var(--red-bright); margin-left: 0.3em; }
+  .help { font-size: 0.8rem; color: var(--faint); letter-spacing: 0; text-transform: none; }
+
+  input[type='text'], input[type='email'], input[type='tel'], input[type='url'], input[type='date'], input[type='number'], textarea, select {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: rgba(245, 242, 235, 0.03);
+    color: var(--paper);
+    font: inherit;
+    font-size: 0.95rem;
+    transition: border-color 0.25s var(--ease), background 0.25s var(--ease);
+  }
+
+  textarea { resize: vertical; min-height: 7.5rem; }
+
+  select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 1.3rem, calc(100% - 15px) 1.3rem;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+
+  select option { background: var(--surface-2); color: var(--paper); }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--gold);
+    background: rgba(245, 242, 235, 0.06);
+  }
+
+  input::placeholder, textarea::placeholder { color: rgba(245, 242, 235, 0.3); }
+  input:user-invalid, textarea:user-invalid, select:user-invalid { border-color: var(--red-bright); }
+
+  .checks { border: 0; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+
+  .checks legend {
+    padding: 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .checks-grid { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; }
+
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .check input { flex: none; width: 18px; height: 18px; margin-top: 0.15em; accent-color: var(--red); }
+
+  /* Honeypot: off-screen rather than display:none, which some bots skip. */
+  .hp {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sform-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+
+  .sform-privacy { margin: 0; font-size: 0.8rem; color: var(--faint); }
+  .sform-privacy a { color: var(--gold-soft); }
+
+  .btn[aria-busy='true'] { opacity: 0.6; cursor: progress; }
+
+  .sform-result {
+    margin: 0;
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--r);
+    border: 1px solid var(--line-strong);
+    font-size: 0.9rem;
+    color: var(--paper);
+  }
+
+  .sform-result.is-ok { border-color: rgba(120, 190, 130, 0.5); background: rgba(120, 190, 130, 0.12); }
+  .sform-result.is-error { border-color: rgba(216, 20, 51, 0.5); background: rgba(216, 20, 51, 0.12); }
+
+  @media (max-width: 680px) {
+    .sform-grid { grid-template-columns: 1fr; }
+    .field.half { grid-column: 1 / -1; }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-tweeble-form]');
+
+  if (form) {
+    const result = form.querySelector<HTMLElement>('[data-form-result]')!;
+    const button = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitUrl = form.dataset.submitUrl!;
+    const successMessage = form.dataset.success || 'Thank you! Your message has been sent.';
+    const originalLabel = button.textContent;
+
+    const show = (message: string, ok: boolean) => {
+      result.hidden = false;
+      result.textContent = message;
+      result.classList.toggle('is-ok', ok);
+      result.classList.toggle('is-error', !ok);
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+
+      // Flat body keyed by Tweeble's own field ids, matching their embed script.
+      const body: Record<string, unknown> = {};
+      for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+        if (!el.name || el.name === 'website_url') continue;
+        if (el.type === 'checkbox') {
+          if (form.querySelectorAll(`[name="${CSS.escape(el.name)}"]`).length > 1) {
+            body[el.name] = Array.from(
+              form.querySelectorAll<HTMLInputElement>(`[name="${CSS.escape(el.name)}"]:checked`),
+            ).map((x) => x.value);
+          } else {
+            body[el.name] = el.checked;
+          }
+        } else if (el.type === 'radio') {
+          if (el.checked) body[el.name] = el.value;
+        } else {
+          body[el.name] = el.value;
+        }
+      }
+
+      body.website_url = (form.querySelector<HTMLInputElement>('[name="website_url"]')?.value) ?? '';
+      body.sourceUrl = location.href;
+
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      button.textContent = 'Sending…';
+      result.hidden = true;
+
+      try {
+        const res = await fetch(submitUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          show(data.message || successMessage, true);
+          form.reset();
+        } else {
+          show(data.error || 'Something went wrong. Please try again.', false);
+        }
+      } catch {
+        show('Could not send. Please check your connection and try again.', false);
+      } finally {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        button.textContent = originalLabel;
+      }
+    });
+  }
+</script>

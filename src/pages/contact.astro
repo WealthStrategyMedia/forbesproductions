@@ -1,26 +1,40 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import StubForm from '../components/StubForm.astro';
+import TweebleForm from '../components/TweebleForm.astro';
+import { getContactForm } from '../lib/tweeble';
 import SocialIcon from '../components/SocialIcon.astro';
 import { site, socials } from '../data/site';
-import { event } from '../data/event';
+import { pastEvents } from '../data/event';
+import { upcomingTweebleEvents } from '../lib/tweeble';
 
-const fields = [
-  { type: 'text', name: 'name', label: 'Full name', required: true, half: true, autocomplete: 'name' },
-  { type: 'email', name: 'email', label: 'Email', required: true, half: true, autocomplete: 'email' },
-  { type: 'tel', name: 'phone', label: 'Phone', half: true, autocomplete: 'tel' },
-  {
-    type: 'select',
-    name: 'subject',
-    label: 'What can we help with?',
-    half: true,
-    required: true,
-    options: ['Film production', 'Film marketing', 'Public relations', 'Event sponsorship', 'Tickets', 'Press & media', 'Booking Brooke', 'Training & yoga', 'Something else'],
-  },
-  { type: 'textarea', name: 'message', label: 'Your message', required: true, rows: 6 },
-  { type: 'consent', name: 'consent', label: 'Yes, I agree to the <a href="/privacy-policy">Privacy Policy</a> and understand my information will be used to respond to my request.', required: true },
-] as const;
+/*
+ * Prefer the next live event from Tweeble. The legacy February record is only
+ * a fallback for when the calendar is empty.
+ */
+const liveNext = upcomingTweebleEvents()[0];
+const legacy = pastEvents[0];
+
+const nextEvent = liveNext
+  ? {
+      label: 'Next event',
+      venue: liveNext.locationLabel,
+      detail: liveNext.title,
+      when: liveNext.dateLabel,
+      href: `/events/${liveNext.slug}`,
+      mapQuery: liveNext.locationLabel,
+    }
+  : {
+      label: 'Most recent event',
+      venue: legacy.venue,
+      detail: legacy.address,
+      when: legacy.dateLabel,
+      href: `/events/${legacy.slug}`,
+      mapQuery: legacy.mapQuery,
+    };
+
+const { form, live } = await getContactForm();
+if (!live) console.warn("[contact] rendered from the committed form snapshot.");
 ---
 
 <Base
@@ -54,8 +68,12 @@ const fields = [
             <dd><a href={`tel:${site.phoneHref}`}>{site.phone}</a></dd>
           </div>
           <div>
-            <dt>Next event</dt>
-            <dd>{event.venue}<br />{event.address}</dd>
+            <dt>{nextEvent.label}</dt>
+            <dd>
+              <a class="ev-link" href={nextEvent.href}>{nextEvent.detail}</a><br />
+              {nextEvent.venue}<br />
+              <span class="ev-when">{nextEvent.when}</span>
+            </dd>
           </div>
         </dl>
 
@@ -71,8 +89,8 @@ const fields = [
 
         <div class="map">
           <iframe
-            title="Map showing The Kookaburra Lounge, 6801 Hollywood Blvd, Hollywood, CA"
-            src={`https://www.google.com/maps?q=${event.mapQuery}&output=embed`}
+            title={`Map showing ${nextEvent.venue}`}
+            src={`https://www.google.com/maps?q=${nextEvent.mapQuery}&output=embed`}
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
           ></iframe>
@@ -80,12 +98,10 @@ const fields = [
       </aside>
 
       <div class="form-body card" data-reveal style="--reveal-delay:110ms">
-        <StubForm
-          id="contact"
+        <TweebleForm
+          form={form}
           title="Send us a message"
           note="We read everything and reply to serious enquiries within two business days."
-          fields={fields as any}
-          submitLabel="Submit"
         />
       </div>
     </div>
@@ -121,6 +137,17 @@ const fields = [
   }
 
   .details dd { margin: 0; font-size: 1.02rem; color: var(--muted); line-height: 1.55; }
+  .ev-when { color: var(--faint); font-size: 0.88rem; }
+
+  .ev-link {
+    color: var(--gold-soft) !important;
+    text-decoration: underline;
+    text-decoration-color: rgba(217, 178, 106, 0.4);
+    text-underline-offset: 0.2em;
+  }
+
+  .ev-link:hover { text-decoration-color: currentColor; }
+
   .details a { color: var(--paper); text-decoration: none; }
   .details a:hover { color: var(--gold-soft); text-decoration: underline; }
 

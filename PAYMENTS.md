@@ -10,6 +10,9 @@ This document lists every place that needs to change when Tweeble is switched on
 
 ## Summary
 
+> **Contact form, event listings and ticket/sponsor checkout are live.** It fetches its field definition from Tweeble at build
+> time and posts to Tweeble from the browser. Eight stubs remain.
+
 | # | Flow | Page | Component | Currently does |
 | --- | --- | --- | --- | --- |
 | 1 | Ticket checkout | `/events/stained-red-carpet#tickets` | `TicketPicker.astro` | Calculates a real total, then shows a notice instead of redirecting |
@@ -17,7 +20,7 @@ This document lists every place that needs to change when Tweeble is switched on
 | 3 | Film sponsorship | `/natasha#sponsor` | `SponsorTiers.astro` | Same as above |
 | 4 | Sponsor enquiry form | `/events/stained-red-carpet#sponsor-form` | `StubForm.astro` | Validates, then reports "not connected" |
 | 5 | Media accreditation form | `/events/stained-red-carpet#press` | `StubForm.astro` | Same |
-| 6 | Contact form | `/contact` | `StubForm.astro` | Same |
+| ~~6~~ | ~~Contact form~~ | `/contact` | `TweebleForm.astro` | **LIVE** — really submits to Tweeble |
 | 7 | Training enquiry form | `/training#enquire` | `StubForm.astro` | Same |
 | 8 | Event gallery access code | `/event-gallery` | inline script in the page | Always shows the preview gallery |
 | 9 | Event gallery uploads | `/event-gallery` | disabled buttons | Buttons are `disabled` |
@@ -119,3 +122,77 @@ listing card in black and white, swaps the "Upcoming" badge for "Past event",
 drops the ticket CTAs, and shows its ticket tiers as a read-only price list
 (`<TicketPicker readonly />`). Set `status` from the Tweeble payload and that
 behaviour follows automatically.
+
+
+---
+
+## Contact form — how the live one works
+
+Wired Nov 2026. The pattern to copy for the remaining forms.
+
+**Definition** is fetched at *build* time by `src/lib/tweeble.ts` and baked into
+the page, so the contact page stays static and renders instantly. Editing the
+form in Tweeble therefore needs a redeploy — point a Tweeble webhook at a
+Netlify build hook to automate that.
+
+If the fetch fails the build does **not** break: it falls back to the committed
+snapshot at `src/data/tweeble-contact-form.json` and logs a warning. Refresh
+that snapshot whenever the form changes materially.
+
+**Submission** goes straight from the browser to the `submitUrl` returned in
+the definition. Note this is *not* the URL used to read the form — Tweeble
+appends `/submit`. Read it from the payload rather than hard-coding it.
+
+Payload is flat, keyed by Tweeble's own field ids, matching their embed script:
+
+```json
+{
+  "f_b1041050": "Jane Smith",
+  "f_a8afa8ac": "jane@example.com",
+  "website_url": "",
+  "sourceUrl": "https://forbesproductions.us/contact"
+}
+```
+
+`website_url` is Tweeble's spam honeypot and must be present and empty. It is
+rendered off-screen with `aria-hidden` and `tabindex="-1"`.
+
+Responses: `res.ok` → `data.message` or the definition's `successMessage`;
+otherwise `data.error`.
+
+
+---
+
+## Events & checkout — live (Nov 2026)
+
+**Events** come from `GET /events` on the Tweeble public API.
+`scripts/sync-events.mjs` runs as a *prebuild* (`npm run build`), so every
+Netlify deploy ships current events with no manual step. It also downloads and
+optimises each `coverImageUrl` into `public/media` and registers it in the
+media manifest, so covers are served from our own domain at the right size.
+
+A failed fetch does not break the build — it keeps the committed snapshot at
+`src/data/tweeble-events.json`.
+
+Detail pages are generated per event by `src/pages/events/[slug].astro` via
+`getStaticPaths`. Slugs come from the title, capped at 62 characters.
+
+**Checkout** (`TweebleCheckout.astro`) completes on this site:
+
+1. Visitor picks tier + quantity, enters name/email (guest mode, no signup).
+2. `POST` to the event's `purchaseUrl` (tickets) or
+   `…/sponsorships/<packageId>/purchase` (sponsorships).
+3. Tweeble returns `clientSecret` + `publishableKey`.
+4. We load Stripe.js lazily and mount **Stripe Embedded Checkout** in a dialog
+   on the page — no redirect to Tweeble, no Stripe-hosted page.
+
+Card details are entered inside Stripe's iframe, so they never touch this site
+or Tweeble's API. Stripe.js is only fetched once someone opens checkout.
+
+### Still to confirm
+
+- **No live purchase has been tested.** Doing so would charge a real card and
+  create a real order. Run one end to end before promoting the event.
+- `sponsorPackages` is currently **empty** in the feed, so the sponsorship
+  path is built but unexercised. Add packages in Tweeble and they appear on
+  the card and the detail page automatically.

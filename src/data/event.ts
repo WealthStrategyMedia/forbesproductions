@@ -91,8 +91,9 @@ export const event = {
 };
 
 /**
- * The full programme. Replace this array with the Tweeble events feed; the
- * pages only ever read `events`, `upcomingEvents` and `pastEvents`.
+ * Legacy, hand-maintained events. Anything new lives in Tweeble and is read
+ * through src/lib/tweeble.ts — this array is only the February Stained Red
+ * Carpet, which predates the integration and keeps its bespoke detail page.
  */
 export const events = [event];
 

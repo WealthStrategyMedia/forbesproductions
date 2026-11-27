@@ -1,5 +1,5 @@
 {
- "generated": "2026-10-22T04:50:39.985Z",
+ "generated": "2026-11-04T23:39:02.207Z",
  "urlToKey": {
   "https://forbesproductions.us/wp-content/uploads/2025/09/FORBES-Blk-Transparent-copy-1.png": "forbes-blk-transparent-copy-1",
   "https://forbesproductions.us/wp-content/uploads/2025/10/ico.png": "ico",
@@ -4020,16 +4020,16 @@
    "key": "wsm",
    "kind": "image",
    "animated": false,
-   "width": 500,
-   "height": 500,
-   "aspect": 1,
+   "width": 495,
+   "height": 285,
+   "aspect": 1.7368,
    "sources": [
     "https://forbesproductions.us/wp-content/uploads/2026/04/wsm.gif"
    ],
    "full": "/media/full/wsm.webp",
    "thumb": "/media/thumb/wsm.webp",
-   "fullBytes": 24042,
-   "thumbBytes": 22430
+   "fullBytes": 34724,
+   "thumbBytes": 30422
   },
   "mv5byjmwowy2zjutowvmzs00nmzjlwi0nzmtoduyngi5mgviztczxkeyxk": {
    "key": "mv5byjmwowy2zjutowvmzs00nmzjlwi0nzmtoduyngi5mgviztczxkeyxk",
@@ -4120,6 +4120,51 @@
    "fullBytes": 37838,
    "sources": [
     "supplied in Context/"
+   ]
+  },
+  "forbes-lockup": {
+   "key": "forbes-lockup",
+   "kind": "image",
+   "animated": false,
+   "width": 1050,
+   "height": 312,
+   "aspect": 3.3654,
+   "thumb": "/media/thumb/forbes-lockup.webp",
+   "full": "/media/full/forbes-lockup.webp",
+   "thumbBytes": 63724,
+   "fullBytes": 60386,
+   "sources": [
+    "supplied in Context/"
+   ]
+  },
+  "forbes-mark": {
+   "key": "forbes-mark",
+   "kind": "image",
+   "animated": false,
+   "width": 1050,
+   "height": 272,
+   "aspect": 3.8603,
+   "thumb": "/media/thumb/forbes-mark.webp",
+   "full": "/media/full/forbes-mark.webp",
+   "thumbBytes": 44808,
+   "fullBytes": 41404,
+   "sources": [
+    "supplied in Context/"
+   ]
+  },
+  "event-cover-17961d4d": {
+   "key": "event-cover-17961d4d",
+   "kind": "image",
+   "animated": false,
+   "width": 892,
+   "height": 1000,
+   "aspect": 0.892,
+   "thumb": "/media/thumb/event-cover-17961d4d.webp",
+   "full": "/media/full/event-cover-17961d4d.webp",
+   "thumbBytes": 161142,
+   "fullBytes": 209632,
+   "sources": [
+    "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/file/61678aea-e6c8-4dbd-bb83-615f00db57fe"
    ]
   }
  }
