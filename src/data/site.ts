@@ -66,7 +66,7 @@ export const causes = [
     media: 'relief-alliance-logo',
     href: 'https://reliefalliance.org/',
     blurb:
-      'A 501(c)(3) providing emergency aid, long-term rehabilitation and youth empowerment to communities across the United States. A portion of all proceeds from Forbes Productions events and projects goes directly to their programs.',
+      'A 501(c)(3) providing emergency aid, long-term rehabilitation and youth empowerment to communities across the United States.',
   },
 ] as const;
 

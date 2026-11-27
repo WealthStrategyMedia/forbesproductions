@@ -142,68 +142,32 @@ const SCRATCH = process.argv[2];
 
 const records = [];
 
-// 1. Forbes wordmark — white keyed out, subtitle relit to ivory.
-//    The supplied artwork ends with a rule and "www.forbesproductions.us".
-//    That line is redundant in this site's own header and turns to mush at the
-//    size a header logo renders, so it is cropped off. Capped at 900px because
-//    it displays ~150px wide; anything larger is dead weight on every page.
-const WORDMARK = path.join(C, 'Logo', 'Logo_New.jpeg');
-records.push(await emit(
-  'forbes-wordmark-gold',
-  await keyWhiteBackground(WORDMARK).then(async (p) => {
-    const buf = await p.png().toBuffer();
-    return sharp(buf).extract({ left: 0, top: 0, width: 2048, height: 592 });
-  }),
-  { lossless: true, maxWidth: 900 },
-));
-
 /*
- * 1b. The horizontal "FORBES" lockup — the one actually used in the header.
+ * 1. The BROOKE FORBES logo — one asset, header and footer both.
  *
- * Supplied as a PNG this time, so keying the white out is clean: there are no
- * JPEG block artifacts to turn into a grey halo the way the stacked mark did.
+ * Supplied as a 2400x560 PNG with real 8-bit alpha, so there is nothing to
+ * key: it composites straight onto the dark shell. (An earlier export had the
+ * editor's transparency checkerboard flattened into it — 21% of its opaque
+ * pixels were pure white in a grid, which speckled on dark and also defeated
+ * trim, since the checkerboard was opaque. Check a new export for that before
+ * shipping it.)
  *
- * Content bands measured in the source (1094x405):
- *     20–285   FORBES
- *    298–331   BROOKE FORBES PRODUCTIONS
- *    343–382   www.forbesproductions.us   <- cropped off
- * The URL is redundant on the site's own header. `relightDark` is off here:
- * the tagline is gold with a black outline, and recolouring that outline to
- * ivory would ring the gold lettering in white.
+ * Content bands measured in the source:
+ *      36-382   BROOKE FORBES          62% of the canvas
+ *     397-546   tagline + URL rule     27%
+ *
+ * The single-line wordmark is what makes the whole lockup usable in the
+ * header: the earlier stacked art put the tagline at 8% of its height, which
+ * is under 5px at header scale. Here the lower block is 27%, so both lines
+ * still read once trimmed.
+ *
+ * Trimmed, not cropped — the canvas carries ~250px of margin each side, and
+ * trimming lets the art fill the height the CSS asks for.
  */
 records.push(await emit(
   'forbes-lockup',
-  await keyWhiteBackground(path.join(C, 'Logo', 'Logo_Forbes_Horizontal.png'), { relightDark: false })
-    .then(async (p) => {
-      // Two passes: sharp applies trim before extract within one chain, which
-      // would leave the crop out of bounds.
-      const cropped = await sharp(await p.png().toBuffer())
-        .extract({ left: 0, top: 0, width: 1094, height: 338 })
-        .png().toBuffer();
-      return sharp(cropped).trim({ threshold: 2 });
-    }),
-  { lossless: true, maxWidth: 1100 },
-));
-
-/*
- * 1c. "FORBES" on its own, for the header.
- *
- * The tagline is gold outlined in black. Below roughly 100px of total logo
- * height its band is under 10px tall and the outline swallows the gold, so it
- * reads as a smudge. A header cannot be 100px of logo, so the header gets the
- * mark alone (crisp at 56px) and the footer keeps the full lockup, where there
- * is room for the tagline to be legible.
- */
-records.push(await emit(
-  'forbes-mark',
-  await (async () => {
-    const lockup = await fsp.readFile(path.join(OUT_FULL, 'forbes-lockup.webp'));
-    // 266–277 is the blank band between the wordmark and the tagline in the
-    // lockup; cutting at 272 keeps every glyph whole with a little air below.
-    const cropped = await sharp(lockup).extract({ left: 0, top: 0, width: 1050, height: 272 }).png().toBuffer();
-    return sharp(cropped).trim({ threshold: 2 });
-  })(),
-  { lossless: true, maxWidth: 1100 },
+  sharp(path.join(C, 'Logo', 'Brooke_Forbes_Transparent_2400x560_FINAL.png')).trim({ threshold: 2 }),
+  { lossless: true, maxWidth: 1200 },
 ));
 
 /*

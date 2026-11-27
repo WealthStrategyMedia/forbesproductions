@@ -16,6 +16,11 @@ import { upcomingTweebleEvents } from '../lib/tweeble';
 
 const liveUpcoming = upcomingTweebleEvents();
 
+/* The home page runs about half the biography — enough to fill the column
+   beside the portrait — and links to /about for the rest. 2 lead + 3 of the
+   8 remaining paragraphs is five of ten. */
+const bioOnHome = [...bio.lead, ...bio.more.slice(0, 3)];
+
 const featuredEvent = upcomingEvents[0] ?? pastEvents[0];
 import galleries from '../data/galleries.json';
 
@@ -26,7 +31,6 @@ const spotlight = [
   // for the supplied magazine covers, award art and press photography.
   'great-2-red-carpet',            // Brooke — first red carpet
   'spotlight-comedy-magazine',
-  'models-red-carpet-sexy',        // Kookaburra model lineup
   'spotlight-nsma-award',
   'audience-great-shot',
   'spotlight-medium-cover',
@@ -118,28 +122,13 @@ const featured = press.slice(0, 3);
         <h2>{bio.headline}</h2>
 
         <div class="prose bio-lead">
-          {bio.lead.map((p) => <p>{p}</p>)}
+          {bioOnHome.map((p) => <p>{p}</p>)}
         </div>
 
-        {/* <details> keeps the full text readable with JavaScript disabled
-            and gives keyboard users a real control for free. */}
-        <details class="bio-more">
-          <summary>
-            <span class="bio-more-open">Read full bio</span>
-            <span class="bio-more-close">Show less</span>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-          </summary>
-          <div class="prose bio-rest">
-            {bio.more.map((p) => <p>{p}</p>)}
-            <ul class="bio-quotes">
-              {bio.quotes.map((q) => <li>&ldquo;{q}&rdquo;</li>)}
-            </ul>
-          </div>
-        </details>
-
+        {/* The rest lives on /about, so there is one canonical copy of it. */}
         <div class="btn-row">
+          <a class="btn" href="/about#brooke">Read the full bio</a>
           <a class="btn btn-ghost" href="/brooke-forbes">Meet Brooke</a>
-          <a class="btn btn-ghost" href="/about">About Forbes Productions</a>
         </div>
       </div>
 
@@ -214,7 +203,7 @@ const featured = press.slice(0, 3);
       </div>
 
       <div class="film-media" data-reveal style="--reveal-delay:130ms">
-        <VideoEmbed provider="vimeo" id={natasha.vimeoId} title="Watch the reel" poster={natasha.still} />
+        <VideoEmbed provider="youtube" id={natasha.youtubeId} title="Watch the trailer" poster={natasha.still} />
         <div class="film-stills" data-zoom-group>
           {galleries.items.natasha.slice(0, 3).map((k) => (
             <Figure media={k} context="Natasha: Escape to America" ratio="1 / 1" sizes="14vw" />
@@ -506,58 +495,6 @@ const featured = press.slice(0, 3);
 
   .bio-copy h2 { font-size: clamp(2.2rem, 1.3rem + 3vw, 4.2rem); margin-bottom: 1.25rem; }
   .bio-lead { font-size: clamp(1.02rem, 0.98rem + 0.22vw, 1.14rem); }
-
-  .bio-more { margin-top: 1.5rem; }
-
-  .bio-more > summary {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55em;
-    cursor: pointer;
-    list-style: none;
-    padding: 0.7em 1.5em;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--gold);
-    transition: background 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease);
-  }
-
-  .bio-more > summary::-webkit-details-marker { display: none; }
-  .bio-more > summary:hover { background: rgba(217, 178, 106, 0.1); border-color: var(--gold); }
-  .bio-more > summary svg { transition: transform 0.3s var(--ease); }
-
-  .bio-more[open] > summary svg { transform: rotate(180deg); }
-  .bio-more[open] .bio-more-open { display: none; }
-  .bio-more:not([open]) .bio-more-close { display: none; }
-
-  .bio-rest { margin-top: 1.75rem; animation: bio-in 0.45s var(--ease); }
-
-  @keyframes bio-in {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: none; }
-  }
-
-  .bio-quotes {
-    margin: 2rem 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 1rem;
-  }
-
-  .bio-quotes li {
-    margin: 0;
-    padding-left: 1.3rem;
-    border-left: 2px solid var(--gold);
-    font-family: var(--display);
-    font-style: italic;
-    font-size: clamp(1.02rem, 1.4vw, 1.3rem);
-    color: var(--gold-soft);
-  }
 
   .bio-copy .btn-row { margin-top: 2rem; }
 

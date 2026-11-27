@@ -29,7 +29,7 @@ export const event = {
   hero: 'ei',
   intro: [
     "Step into Hollywood's most exclusive red carpet event — a night where comedy, fashion, celebrity and excitement collide. Stained Red Carpet is more than a show: it's a full-throttle, unforgettable evening of glitz, glamour and laughter.",
-    'A portion of all sponsorships and ticket sales goes directly to Relief Alliance, led by Aiden and Jeremy McNally, supporting their mission to provide emergency aid, long-term rehabilitation and youth empowerment across the United States. By attending or sponsoring, you experience Hollywood magic while making a real impact for families in need.',
+    'Presented with Relief Alliance, led by Aiden and Jeremy McNally, whose mission is to provide emergency aid, long-term rehabilitation and youth empowerment across the United States. Attend or sponsor, and experience Hollywood magic for a night.',
   ],
   experience: [
     'Celebrity comedian Tom Arnold delivering a performance that will leave the audience laughing nonstop',
@@ -65,7 +65,7 @@ export const event = {
   unmissable: [
     ['National Exposure for Your Brand', 'Interviews, social media mentions, step-and-repeat photo ops and press coverage'],
     ['Celebrity Glamour Meets Comedy', 'A mashup of elegance, outrageous humour and high fashion'],
-    ['Support a Worthy Cause', 'A portion of ticket sales and sponsorships benefit Relief Alliance'],
+    ['A Night with Purpose', 'Produced in partnership with Relief Alliance'],
     ['Hollywood-Level Production', 'Forbes Productions brings the stars, the cameras and the energy'],
     ['Networking Opportunity', 'Connect with influencers, investors, media and talent in a high-profile setting'],
   ] as const,

@@ -2,7 +2,7 @@
 import { nav, navCta, site } from '../data/site';
 import { asset } from '../lib/media';
 
-const logo = asset('forbes-mark');
+const logo = asset('forbes-lockup');
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 
@@ -112,9 +112,10 @@ const navRight = nav.slice(half);
 
   .brand img {
     width: auto;
-    /* Mark only, no tagline — 3.86:1. Sized to leave ~18px of air above and
-       below inside the bar at every breakpoint. */
-    height: clamp(42px, 3.8vw, 58px);
+    /* The full lockup — 3.57:1. The wordmark is 68% of its height and the
+       tagline/URL block 29%, so at 66px the lower lines land near 9px and
+       still read. Leaves ~12px of air inside the 90px bar. */
+    height: clamp(48px, 4.4vw, 66px);
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75));
   }
 

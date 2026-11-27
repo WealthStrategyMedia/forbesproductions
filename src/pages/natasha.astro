@@ -47,7 +47,7 @@ const filmSchema = {
         <h1>Natasha<br /><span class="em">Escape to America</span></h1>
         <p class="lede">{natasha.logline}</p>
         <div class="btn-row">
-          <a class="btn btn-lg" href="#reel">Watch the reel</a>
+          <a class="btn btn-lg" href="#reel">Watch the trailer</a>
           <a class="btn btn-lg btn-ghost" href={natasha.pitchDeck} target="_blank" rel="noopener noreferrer">Download pitch proposal</a>
           <a class="btn btn-lg btn-ghost" href={natasha.externalSite} target="_blank" rel="noopener noreferrer">Official site</a>
         </div>
@@ -107,10 +107,10 @@ const filmSchema = {
     <div class="wrap">
       <div class="section-head" data-reveal>
         <p class="eyebrow">Screening room</p>
-        <h2>Watch the Reel</h2>
+        <h2>Watch the Trailer</h2>
       </div>
       <div class="reel" data-reveal>
-        <VideoEmbed provider="vimeo" id={natasha.vimeoId} title="Natasha: Escape to America — reel" poster={natasha.still} />
+        <VideoEmbed provider="youtube" id={natasha.youtubeId} title="Natasha: Escape to America — official trailer" poster={natasha.still} />
       </div>
     </div>
   </section>

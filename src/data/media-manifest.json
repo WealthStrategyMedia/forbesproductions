@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-27T19:34:12.234Z",
+ "generated": "2026-11-27T21:34:32.730Z",
  "urlToKey": {
   "https://forbesproductions.us/wp-content/uploads/2025/09/FORBES-Blk-Transparent-copy-1.png": "forbes-blk-transparent-copy-1",
   "https://forbesproductions.us/wp-content/uploads/2025/10/ico.png": "ico",
@@ -4052,12 +4052,12 @@
    "kind": "image",
    "animated": false,
    "width": 900,
-   "height": 260,
-   "aspect": 3.4615,
+   "height": 264,
+   "aspect": 3.4091,
    "thumb": "/media/thumb/forbes-wordmark-gold.webp",
    "full": "/media/full/forbes-wordmark-gold.webp",
-   "thumbBytes": 143812,
-   "fullBytes": 179964,
+   "thumbBytes": 144698,
+   "fullBytes": 181366,
    "sources": [
     "supplied in Context/"
    ]
@@ -4126,13 +4126,13 @@
    "key": "forbes-lockup",
    "kind": "image",
    "animated": false,
-   "width": 1050,
-   "height": 312,
-   "aspect": 3.3654,
+   "width": 1200,
+   "height": 336,
+   "aspect": 3.5714,
    "thumb": "/media/thumb/forbes-lockup.webp",
    "full": "/media/full/forbes-lockup.webp",
-   "thumbBytes": 63724,
-   "fullBytes": 60386,
+   "thumbBytes": 138732,
+   "fullBytes": 253938,
    "sources": [
     "supplied in Context/"
    ]
@@ -4141,13 +4141,13 @@
    "key": "forbes-mark",
    "kind": "image",
    "animated": false,
-   "width": 1050,
-   "height": 272,
-   "aspect": 3.8603,
+   "width": 1100,
+   "height": 294,
+   "aspect": 3.7415,
    "thumb": "/media/thumb/forbes-mark.webp",
    "full": "/media/full/forbes-mark.webp",
-   "thumbBytes": 44808,
-   "fullBytes": 41404,
+   "thumbBytes": 127818,
+   "fullBytes": 215070,
    "sources": [
     "supplied in Context/"
    ]

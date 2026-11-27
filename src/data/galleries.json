@@ -4,13 +4,13 @@
    "id": "redcarpet",
    "title": "Red Carpet & Events",
    "blurb": "Step-and-repeat moments, premieres and the Stained Red Carpet.",
-   "count": 47
+   "count": 52
   },
   {
    "id": "fashion",
    "title": "Fashion & Runway",
    "blurb": "Designer showcases and celebrity runway walks.",
-   "count": 33
+   "count": 31
   },
   {
    "id": "comedy",
@@ -22,7 +22,7 @@
    "id": "natasha",
    "title": "Natasha: Escape to America",
    "blurb": "Stills, cast and behind the scenes from the award-winning feature.",
-   "count": 48
+   "count": 50
   },
   {
    "id": "portraits",
@@ -90,6 +90,11 @@
    "photo-copy-6-1",
    "photo-copy-7",
    "red-carpet-bike",
+   "spotlight-comedy-magazine",
+   "spotlight-indie-night",
+   "spotlight-medium-cover",
+   "spotlight-nsma-award",
+   "spotlight-talent-voice-legacy",
    "thumbnail-img-6557",
    "thumbnail-img-6558"
   ],
@@ -123,8 +128,6 @@
    "guys-fashion-show-stage",
    "guys-fashion-show-stage-1",
    "model-red-carpet",
-   "models-red-carpet-sexy",
-   "models-red-carpet-sexy-1",
    "shows-guests-and-models",
    "shows-guests-and-models-1"
   ],
@@ -168,6 +171,7 @@
    "natasha-da7bb234",
    "natasha-flag-copy",
    "natasha-irina-the-porn-star",
+   "natasha-poster-2026",
    "natashalogo-step-and-repeat-tues-may-18-2021-comedy-chatea",
    "natashalogo-step-and-repeat-tues-may-18-2021-comedy-chatea-5350",
    "photo-copy-5",
@@ -189,6 +193,7 @@
    "photom",
    "poster-natasha-1",
    "screen-shot-2022-12-07-at-124006-pm-48b88495",
+   "spotlight-natasha-award",
    "wrap10-50fb36b4",
    "wrap11-a121331e",
    "wrap12-683e3ba1",

@@ -34,6 +34,22 @@ const CHROME = new Set([
   'screen-capture-041', 'screenshot-2025-11-05-215128', 'tvla-screenshot',
   'aiden-headshot', 'jeremy-headshot',
   'official-escape-to-america-pitch-proposal-copy', 'atlanticdigital-ebook-web',
+  // Brand and partner marks, and art that already has a home of its own.
+  // These arrived after this file was last generated, so they were never
+  // filtered — without them the site's own logo shows up as a red carpet
+  // photograph.
+  'forbes-lockup', 'forbes-mark', 'forbes-wordmark-gold',
+  'relief-alliance-logo', 'tweeble-logo',
+  'brooke-close-up-substack',
+]);
+
+/**
+ * Photographs withdrawn at the client's request. Kept out of every gallery
+ * rather than deleted, so the manifest and the mirrored originals stay intact
+ * if one is ever reinstated.
+ */
+const WITHDRAWN = new Set([
+  'models-red-carpet-sexy', 'models-red-carpet-sexy-1',
 ]);
 
 /** Judgement calls the filename rules get wrong. */
@@ -67,6 +83,10 @@ const RULES = [
 
 function categorize(key) {
   if (CHROME.has(key)) return null;
+  if (WITHDRAWN.has(key)) return null;
+  // Event cover art is generated per event by sync-events.mjs and already
+  // appears as the listing card and the poster on the detail page.
+  if (key.startsWith('event-cover-')) return null;
   if (OVERRIDE[key]) return OVERRIDE[key];
   for (const [id, re] of RULES) if (re.test(key)) return id;
   return 'redcarpet';

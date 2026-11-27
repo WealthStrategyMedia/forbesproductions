@@ -147,7 +147,8 @@ export const natasha = {
   posterLegacy: 'poster-natasha-1',
   still: 'mv5byjmwowy2zjutowvmzs00nmzjlwi0nzmtoduyngi5mgviztczxkeyxk',
   externalSite: 'http://www.natashamailorderbride.com/',
-  vimeoId: '313488082',
+  // Official trailer on YouTube; replaced the older Vimeo reel Nov 2026.
+  youtubeId: 'vlXrdMgqbN4',
   facts: [
     ['Genre', 'Comedy, Fiction'],
     ['Length', '78 minutes'],
@@ -293,8 +294,6 @@ export const about = {
       title: 'Empowering Youth Through Teen-X',
       body: 'Through this partnership, Forbes Productions supports programs like Teen-X, a youth empowerment initiative and TV show where teens take the lead. Participants get the opportunity to interview celebrities at red carpet events, film and music sets in Hollywood and beyond. They gain real-world media experience, build confidence and learn valuable communication skills in the process.',
     },
-    proceeds:
-      'A portion of all proceeds from Forbes Productions events and projects goes directly to Relief Alliance to help fund these life-changing efforts.',
     closing: {
       title: 'Creating Hollywood Magic with Purpose',
       body: "Every production, every red carpet event, every comedy show helps strengthen communities, empower youth and create opportunities that matter. When you work with Forbes Productions, you're not just experiencing world-class entertainment — you're investing in the future of young people and communities in need. From concept to carpet, we deliver moments that move audiences and change lives.",

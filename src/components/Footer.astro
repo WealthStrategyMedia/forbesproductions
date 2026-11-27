@@ -60,11 +60,13 @@ const year = new Date().getFullYear();
       <div class="ftr-col ftr-cause">
         <h2 class="ftr-h">Nonprofits we support</h2>
         {causeLogos.map(({ cause, a }) => (
-          <a class="ftr-relief" href={cause.href} target="_blank" rel="noopener noreferrer">
-            <img src={a.full} width={a.width} height={a.height} alt={cause.name} loading="lazy" decoding="async" />
-          </a>
+          <div class="ftr-cause-item">
+            <a class="ftr-relief" href={cause.href} target="_blank" rel="noopener noreferrer">
+              <img src={a.full} width={a.width} height={a.height} alt={cause.name} loading="lazy" decoding="async" />
+            </a>
+            <p class="ftr-blurb">{cause.blurb}</p>
+          </div>
         ))}
-        <p class="ftr-blurb">{causes[0].blurb}</p>
         <a class="btn btn-ghost btn-sm" href="/events/stained-red-carpet#sponsor">Become a sponsor</a>
       </div>
     </div>
@@ -113,9 +115,9 @@ const year = new Date().getFullYear();
 
   .ftr-brand img {
     width: auto;
-    /* Full lockup including the tagline — at this size the tagline reads,
-       which it does not at header scale. */
-    height: clamp(78px, 7vw, 104px);
+    /* The same lockup the header uses, with room to breathe — the tagline and
+       URL land near 15px here. */
+    height: clamp(84px, 7.4vw, 112px);
     margin-bottom: 1.4rem;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
   }
@@ -197,6 +199,14 @@ const year = new Date().getFullYear();
   }
 
   .ftr-col a:hover { color: var(--paper); }
+
+  /* Each nonprofit is its own block, so several stack without their logos
+     and blurbs running together. */
+  .ftr-cause-item + .ftr-cause-item {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
 
   .ftr-relief {
     display: block;

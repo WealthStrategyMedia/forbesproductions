@@ -5,7 +5,7 @@ import Figure from '../components/Figure.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
 import PartnerStrip from '../components/PartnerStrip.astro';
 import PressCard from '../components/PressCard.astro';
-import { about, capabilities, values, reliefPillars, brooke, press } from '../data/content';
+import { about, capabilities, values, reliefPillars, brooke, bio, press } from '../data/content';
 import galleries from '../data/galleries.json';
 import { causes } from '../data/site';
 import { asset } from '../lib/media';
@@ -82,18 +82,24 @@ const eventWall = galleries.items.redcarpet.slice(0, 9);
   </section>
 
   <!-- ───────────────────────────────────────────────────────── founder -->
-  <section class="section">
+  {/* The canonical full biography. The home page shows its opening and links
+      here, so the text lives in exactly one place. */}
+  <section class="section" id="brooke">
     <div class="wrap founder">
       <div class="founder-portrait" data-reveal>
         <Figure media={brooke.headshot} alt="Brooke Forbes" fit="auto" large sizes="(max-width: 950px) 88vw, 34vw" />
       </div>
       <div class="founder-copy" data-reveal style="--reveal-delay:110ms">
-        <p class="eyebrow">{brooke.role}</p>
+        <p class="eyebrow">{bio.kicker}</p>
         <h2>Brooke <span class="em">Forbes</span></h2>
         <div class="prose">
-          {brooke.bio.map((p) => <p>{p}</p>)}
+          {bio.lead.map((p) => <p>{p}</p>)}
+          {bio.more.map((p) => <p>{p}</p>)}
         </div>
-        <div class="btn-row"><a class="btn btn-ghost" href="/brooke-forbes">Full biography</a></div>
+        <ul class="bio-quotes">
+          {bio.quotes.map((q) => <li>&ldquo;{q}&rdquo;</li>)}
+        </ul>
+        <div class="btn-row"><a class="btn btn-ghost" href="/brooke-forbes">Credits &amp; filmography</a></div>
       </div>
     </div>
   </section>
@@ -147,8 +153,6 @@ const eventWall = galleries.items.redcarpet.slice(0, 9);
           </article>
         ))}
       </div>
-
-      <p class="proceeds" data-reveal>{about.relief.proceeds}</p>
 
       <div class="relief-close" data-reveal>
         <h3>{about.relief.closing.title}</h3>
@@ -313,15 +317,22 @@ const eventWall = galleries.items.redcarpet.slice(0, 9);
   .pillar h3 { font-size: 1.2rem; margin-bottom: 0.45rem; }
   .pillar p { margin: 0; font-size: 0.9rem; color: var(--muted); }
 
-  .proceeds {
-    margin: clamp(2rem, 3.5vw, 3rem) 0;
-    padding-left: 1.5rem;
+  .bio-quotes {
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .bio-quotes li {
+    margin: 0;
+    padding-left: 1.3rem;
     border-left: 2px solid var(--gold);
     font-family: var(--display);
-    font-size: clamp(1.15rem, 1.8vw, 1.7rem);
     font-style: italic;
+    font-size: clamp(1.02rem, 1.4vw, 1.3rem);
     color: var(--gold-soft);
-    max-width: 62ch;
   }
 
   .relief-close { max-width: 80ch; }
