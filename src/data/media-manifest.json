@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-27T21:34:32.730Z",
+ "generated": "2026-11-27T21:43:25.753Z",
  "urlToKey": {
   "https://forbesproductions.us/wp-content/uploads/2025/09/FORBES-Blk-Transparent-copy-1.png": "forbes-blk-transparent-copy-1",
   "https://forbesproductions.us/wp-content/uploads/2025/10/ico.png": "ico",
@@ -4253,6 +4253,21 @@
    "full": "/media/full/spotlight-natasha-award.webp",
    "thumbBytes": 140888,
    "fullBytes": 248332,
+   "sources": [
+    "supplied in Context/"
+   ]
+  },
+  "gdf-logo": {
+   "key": "gdf-logo",
+   "kind": "image",
+   "animated": false,
+   "width": 420,
+   "height": 369,
+   "aspect": 1.1382,
+   "thumb": "/media/thumb/gdf-logo.webp",
+   "full": "/media/full/gdf-logo.webp",
+   "thumbBytes": 16752,
+   "fullBytes": 20154,
    "sources": [
     "supplied in Context/"
    ]

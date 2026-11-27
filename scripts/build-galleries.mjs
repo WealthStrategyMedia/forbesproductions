@@ -39,7 +39,7 @@ const CHROME = new Set([
   // filtered — without them the site's own logo shows up as a red carpet
   // photograph.
   'forbes-lockup', 'forbes-mark', 'forbes-wordmark-gold',
-  'relief-alliance-logo', 'tweeble-logo',
+  'relief-alliance-logo', 'tweeble-logo', 'gdf-logo',
   'brooke-close-up-substack',
 ]);
 

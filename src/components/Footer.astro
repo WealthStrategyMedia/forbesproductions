@@ -61,10 +61,16 @@ const year = new Date().getFullYear();
         <h2 class="ftr-h">Nonprofits we support</h2>
         {causeLogos.map(({ cause, a }) => (
           <div class="ftr-cause-item">
-            <a class="ftr-relief" href={cause.href} target="_blank" rel="noopener noreferrer">
-              <img src={a.full} width={a.width} height={a.height} alt={cause.name} loading="lazy" decoding="async" />
-            </a>
-            <p class="ftr-blurb">{cause.blurb}</p>
+            {cause.href ? (
+              <a class="ftr-relief" href={cause.href} target="_blank" rel="noopener noreferrer">
+                <img src={a.full} width={a.width} height={a.height} alt={cause.name} loading="lazy" decoding="async" />
+              </a>
+            ) : (
+              <span class="ftr-relief">
+                <img src={a.full} width={a.width} height={a.height} alt={cause.name} loading="lazy" decoding="async" />
+              </span>
+            )}
+            {cause.blurb && <p class="ftr-blurb">{cause.blurb}</p>}
           </div>
         ))}
         <a class="btn btn-ghost btn-sm" href="/events/stained-red-carpet#sponsor">Become a sponsor</a>
@@ -214,9 +220,19 @@ const year = new Date().getFullYear();
     margin-bottom: 1rem;
   }
 
+  /*
+   * Charity marks come in wildly different proportions — Relief Alliance is a
+   * 3:1 wordmark, GDF is nearly square. Matching their heights would leave the
+   * square one looking half the size, so they are fitted into a shared box
+   * instead and each one takes the space it needs.
+   */
   .ftr-relief img {
     width: auto;
-    height: 46px;
+    height: auto;
+    max-width: 160px;
+    max-height: 76px;
+    object-fit: contain;
+    object-position: left center;
     opacity: 0.92;
   }
 

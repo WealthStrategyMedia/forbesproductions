@@ -57,10 +57,19 @@ export const footerNav = [
 ] as const;
 
 /**
- * Nonprofits Forbes Productions supports. Relief Alliance is the first;
- * others will be added here as they come on board.
+ * Nonprofits Forbes Productions supports.
+ *
+ * `href` and `blurb` are optional: a mark can go up before its link and copy
+ * have been supplied, and the footer renders whatever is present.
  */
-export const causes = [
+export type Cause = {
+  name: string;
+  media: string;
+  href?: string;
+  blurb?: string;
+};
+
+export const causes: Cause[] = [
   {
     name: 'Relief Alliance',
     media: 'relief-alliance-logo',
@@ -68,7 +77,13 @@ export const causes = [
     blurb:
       'A 501(c)(3) providing emergency aid, long-term rehabilitation and youth empowerment to communities across the United States.',
   },
-] as const;
+  {
+    // Link and description still to come from the client — the mark renders
+    // on its own until then.
+    name: 'Global Development Foundation',
+    media: 'gdf-logo',
+  },
+];
 
 /** The platform this site runs on. */
 export const poweredBy = {

@@ -79,6 +79,10 @@ submissions post straight to Tweeble from the browser.
   plain text gets `data-live="<field>" data-live-event={event.id}`; a block with its own markup
   listens for the `tweeble:events` event and patches itself. A **new event** still needs a build,
   because its detail page is a route.
+- **Any new brand or partner mark must be added to `CHROME` in `scripts/build-galleries.mjs`.**
+  Anything in the manifest that is not listed there falls through to `redcarpet`, so a logo
+  silently turns up as a photograph in the gallery. Regenerate with `node scripts/build-galleries.mjs`
+  and check the diff — the file only changes when the script is run, so it drifts out of date quietly.
 - Ticket rows and sponsor cards are deliberately uniform — the quantity stepper is always rendered
   and merely disabled when sold out — so a live refresh can patch a row instead of rebuilding it,
   and can clone one to add a ticket type that did not exist at build time.

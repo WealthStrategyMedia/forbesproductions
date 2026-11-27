@@ -73,6 +73,41 @@ async function keyWhiteBackground(src, { relightDark = true } = {}) {
  * and leave saturated pixels alone, so e.g. Relief Alliance keeps its green
  * leaf while its wordmark becomes legible.
  */
+/**
+ * Sets a mark on an ivory plate.
+ *
+ * Partner logos that are a single saturated colour cannot be relit the way a
+ * neutral wordmark can — recolouring them to ivory would throw away the brand
+ * colour, and for a mark with knocked-out lettering it would erase the
+ * lettering too. Keying the white out and leaving them on the dark shell is
+ * worse still: Global Development Foundation's navy sits at roughly 2:1
+ * against the background and its arc text disappears. A plate keeps the brand
+ * colour and guarantees contrast, and baking it into the asset means no
+ * per-logo CSS.
+ */
+async function onIvoryPlate(src, { threshold = 6 } = {}) {
+  const trimmed = await sharp(src).trim({ threshold }).png().toBuffer();
+  const { width, height } = await sharp(trimmed).metadata();
+
+  // Knock out the white page the logo was supplied on, so the plate's rounded
+  // corners are not squared off by a white rectangle sitting on top of them.
+  const { data } = await sharp(trimmed).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 0; i < data.length; i += 4) {
+    const min = Math.min(data[i], data[i + 1], data[i + 2]);
+    data[i + 3] = Math.max(0, Math.min(255, (255 - min) * 1.5));
+  }
+  const keyed = await sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer();
+
+  const pad = Math.round(height * 0.12);
+  const r = Math.round(height * 0.14);
+  const W = width + pad * 2;
+  const H = height + pad * 2;
+  const plate = Buffer.from(
+    `<svg width="${W}" height="${H}"><rect width="${W}" height="${H}" rx="${r}" ry="${r}" fill="#f5f2eb"/></svg>`,
+  );
+  return sharp(plate).composite([{ input: keyed, left: pad, top: pad }]);
+}
+
 async function relightDarkInk(src) {
   const img = sharp(src).ensureAlpha();
   const { width, height } = await img.metadata();
@@ -168,6 +203,17 @@ records.push(await emit(
   'forbes-lockup',
   sharp(path.join(C, 'Logo', 'Brooke_Forbes_Transparent_2400x560_FINAL.png')).trim({ threshold: 2 }),
   { lossless: true, maxWidth: 1200 },
+));
+
+/*
+ * 2. Global Development Foundation — a charity mark, shown beside Relief
+ *    Alliance in the footer and on the about page. Navy on white, so it goes
+ *    on a plate; see onIvoryPlate above for why.
+ */
+records.push(await emit(
+  'gdf-logo',
+  await onIvoryPlate(path.join(C, 'Global Development foundation  (1).png')),
+  { lossless: true, maxWidth: 420 },
 ));
 
 /*
