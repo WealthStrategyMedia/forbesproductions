@@ -15,6 +15,14 @@
   --muted: rgba(245, 242, 235, 0.64);
   --faint: rgba(245, 242, 235, 0.42);
 
+  /* Affiliate rate bands: green = best earning, amber = mid, grey-red = none. */
+  --aff-high: #3ecf8e;
+  --aff-high-dim: rgba(62, 207, 142, 0.14);
+  --aff-mid: #e8b84b;
+  --aff-mid-dim: rgba(232, 184, 75, 0.14);
+  --aff-none: #c0566a;
+  --aff-none-dim: rgba(192, 86, 106, 0.12);
+
   --red: #d81433;
   --red-bright: #ff2145;
   --gold: #d9b26a;

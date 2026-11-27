@@ -81,7 +81,23 @@ export type SponsorPackage = {
   embedUrl?: string;
 };
 
+export type TweebleTicket = {
+  id: string;
+  tier: 'general' | 'vip' | string;
+  name: string;
+  description?: string | null;
+  includes?: string[];
+  priceCents: number;
+  quantityRemaining?: number | null;
+  soldOut?: boolean;
+  affiliateRatePercent?: number | null;
+};
+
 export type TweebleEvent = {
+  tickets?: TweebleTicket[];
+  capacity?: number | null;
+  ticketsRemaining?: number | null;
+  soldOut?: boolean;
   id: string;
   slug: string;
   title: string;
@@ -128,13 +144,35 @@ export const money = (cents: number | null | undefined, currency = 'USD') =>
     : new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: cents % 100 === 0 ? 0 : 2 })
         .format(cents / 100);
 
-/** Ticket tiers, flattened from the event's GA/VIP fields. */
-export function ticketTiers(ev: TweebleEvent) {
-  const tiers = [
-    { id: 'general', name: 'General Admission', priceCents: ev.ticketPriceCents, includes: ev.gaIncludes ?? [] },
+/**
+ * Ticket types for an event.
+ *
+ * Tweeble now publishes a full `tickets` array (an event can have several VIP
+ * rows, not just one GA and one VIP), so use that when present. The GA/VIP
+ * flattening below is the fallback for events that predate it.
+ */
+export function ticketTiers(ev: TweebleEvent): TweebleTicket[] {
+  if (Array.isArray(ev.tickets) && ev.tickets.length > 0) return ev.tickets;
+
+  const tiers: TweebleTicket[] = [
+    {
+      id: 'general',
+      tier: 'general',
+      name: 'General Admission',
+      priceCents: ev.ticketPriceCents,
+      includes: ev.gaIncludes ?? [],
+      affiliateRatePercent: ev.affiliateRatePercent ?? null,
+    },
   ];
   if (ev.vipEnabled && ev.vipPriceCents != null) {
-    tiers.push({ id: 'vip', name: 'VIP', priceCents: ev.vipPriceCents, includes: ev.vipIncludes ?? [] });
+    tiers.push({
+      id: 'vip',
+      tier: 'vip',
+      name: 'VIP',
+      priceCents: ev.vipPriceCents,
+      includes: ev.vipIncludes ?? [],
+      affiliateRatePercent: ev.affiliateRatePercent ?? null,
+    });
   }
   return tiers;
 }

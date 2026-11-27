@@ -21,14 +21,18 @@ interface Props {
   sponsorPackages?: SponsorPackage[];
   /** Compact fits inside a listing card; full is the detail page. */
   variant?: 'full' | 'compact';
+  /** Which half to render. A page may mount the two parts in different places. */
+  show?: 'all' | 'tickets' | 'sponsors';
 }
 
-const { event, tiers, sponsorPackages = [], variant = 'full' } = Astro.props;
+const { event, tiers, sponsorPackages = [], variant = 'full', show = 'all' } = Astro.props;
+const showTickets = show === 'all' || show === 'tickets';
+const showSponsors = show === 'all' || show === 'sponsors';
 const sponsorBase = `https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/events/${event.id}/sponsorships`;
 
 /* Unique per instance: the detail page renders this twice (tickets + sponsors)
    and duplicate element ids would break every label association. */
-const uid = `${event.id.slice(0, 8)}-${variant}`;
+const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
 ---
 
 <div
@@ -39,26 +43,41 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
   data-event-title={event.title}
 >
   <!-- ─────────────────────────────────────────────────────── tickets -->
-  <div class="co-tiers" role="group" aria-label="Ticket tiers">
+  {showTickets && (
+  <>
+  <div class="co-tiers" role="group" aria-label="Ticket types">
     {tiers.map((t, i) => (
-      <label class:list={['tier', i === 0 && 'is-on']}>
-        <input type="radio" name={`tier-${event.id}`} value={t.id} checked={i === 0} data-tier data-price={t.priceCents} />
+      <label class:list={['tier', t.soldOut && 'is-sold-out']}>
+        <input
+          type="radio"
+          name={`tier-${uid}`}
+          value={t.tier ?? 'general'}
+          checked={i === 0}
+          disabled={t.soldOut}
+          data-tier
+          data-price={t.priceCents}
+          data-ticket-type-id={t.id}
+          data-aff={t.affiliateRatePercent ?? ''}
+        />
         <span class="tier-main">
           <span class="tier-name">{t.name}</span>
-          <span class="tier-price">{money(t.priceCents)}</span>
+          <span class="tier-price">{t.soldOut ? 'Sold out' : money(t.priceCents)}</span>
         </span>
-        {t.includes.length > 0 && (
-          <span class="tier-inc">{t.includes.join(' · ')}</span>
+        {(t.includes?.length ?? 0) > 0 && (
+          <span class="tier-inc">{t.includes!.join(' · ')}</span>
         )}
+        {t.affiliateRatePercent
+          ? <span class="tier-aff">{t.affiliateRatePercent}% affiliate commission</span>
+          : <span class="tier-aff tier-aff-none">No affiliate commission on this ticket</span>}
       </label>
     ))}
   </div>
 
   <div class="co-qty">
-    <label for={`qty-${event.id}`}>Tickets</label>
+    <label for={`qty-${uid}`}>Tickets</label>
     <div class="qty">
       <button type="button" class="qty-btn" data-step="-1" aria-label="One fewer ticket">&minus;</button>
-      <input class="qty-input" id={`qty-${event.id}`} type="number" min="1" max="10" step="1" value="1" inputmode="numeric" data-qty />
+      <input class="qty-input" id={`qty-${uid}`} type="number" min="1" max="10" step="1" value="1" inputmode="numeric" data-qty />
       <button type="button" class="qty-btn" data-step="1" aria-label="One more ticket">+</button>
     </div>
     <p class="co-total">Total <strong data-total>{money(tiers[0]?.priceCents)}</strong></p>
@@ -68,18 +87,40 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
     Purchase Tickets
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
   </button>
+  </>
+  )}
 
   <!-- ───────────────────────────────────────────────────── sponsorship -->
-  {sponsorPackages.length > 0 ? (
+  {showSponsors && (sponsorPackages.length > 0 ? (
     <div class="co-sponsors">
       <h4 class="co-sub">Sponsorship packages</h4>
-      <ul class="sponsor-list">
+
+      {/* Full variant shows what each package actually buys; the compact
+          variant inside a listing card keeps to name and price. */}
+      <ul class:list={['sponsor-list', variant === 'full' && 'is-detailed']}>
         {sponsorPackages.map((p) => (
-          <li>
-            <span class="sp-name">{p.name}</span>
-            <span class="sp-price">{money(p.priceCents)}</span>
-            <button class="btn btn-sm btn-ghost" type="button" data-open="sponsor" data-package-id={p.id} data-package-name={p.name} data-package-price={p.priceCents} data-package-url={p.purchaseUrl ?? `${sponsorBase}/${p.id}/purchase`}>
-              Sponsor
+          <li class="sp">
+            <div class="sp-head">
+              <span class="sp-name">{p.name}</span>
+              <span class="sp-price">{money(p.priceCents)}</span>
+            </div>
+
+            {variant === 'full' && (p.includes?.length ?? 0) > 0 && (
+              <ul class="sp-includes">
+                {p.includes!.map((inc) => <li>{inc}</li>)}
+              </ul>
+            )}
+
+            {variant === 'full' && (
+              <p class="sp-meta">
+                {p.includedTickets ? <span class="sp-chip">{p.includedTickets} tickets included</span> : null}
+                {p.affiliateRatePercent ? <span class="sp-chip sp-chip-aff">{p.affiliateRatePercent}% affiliate commission</span> : null}
+                {p.seatsShort ? <span class="sp-chip sp-chip-warn">Limited availability</span> : null}
+              </p>
+            )}
+
+            <button class:list={['btn', 'btn-sm', variant === 'compact' && 'btn-ghost', 'sp-buy']} type="button" data-open="sponsor" data-package-id={p.id} data-package-name={p.name} data-package-price={p.priceCents} data-package-url={p.purchaseUrl ?? `${sponsorBase}/${p.id}/purchase`}>
+              Sponsor as {p.name}
             </button>
           </li>
         ))}
@@ -90,7 +131,7 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
       Sponsorship packages for this event are not published yet.
       <a href="/contact">Enquire about sponsoring</a>
     </p>
-  )}
+  ))}
 </div>
 
 <!-- ───────────────────────────────────────────── checkout dialog -->
@@ -168,6 +209,19 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
   .tier-price { font-family: var(--display); font-size: 1.3rem; color: var(--gold-soft); }
   .tier-inc { font-size: 0.8rem; color: var(--faint); line-height: 1.45; }
 
+  .tier-aff {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--aff-high);
+  }
+
+  .tier-aff-none { color: var(--muted); font-weight: 600; }
+
+  .tier.is-sold-out { opacity: 0.45; cursor: not-allowed; }
+  .tier.is-sold-out .tier-price { color: var(--muted); }
+
   .co-qty { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem 1rem; }
 
   .co-qty > label {
@@ -219,13 +273,92 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
 
   .sponsor-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
 
-  .sponsor-list li {
+  .sponsor-list:not(.is-detailed) li {
     display: flex; align-items: center; gap: 0.75rem;
     margin: 0; padding: 0.65rem 0.9rem;
     border: 1px solid var(--line); border-radius: var(--r);
   }
 
   .sp-name { flex: 1; font-size: 0.92rem; }
+
+  /* ---- detailed packages (detail page) ---- */
+  .is-detailed {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: clamp(0.75rem, 1.4vw, 1.1rem);
+  }
+
+  .is-detailed .sp {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding: clamp(1.1rem, 2vw, 1.5rem);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--ink-2) 100%);
+    transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+
+  .is-detailed .sp:hover { border-color: rgba(216, 20, 51, 0.5); transform: translateY(-3px); }
+
+  .is-detailed .sp-head {
+    display: grid;
+    gap: 0.2rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .is-detailed .sp-name {
+    flex: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .is-detailed .sp-price { font-family: var(--display); font-size: clamp(1.9rem, 2.6vw, 2.5rem); line-height: 1; }
+
+  .sp-includes { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+
+  .sp-includes li {
+    position: relative;
+    margin: 0;
+    padding-left: 1.3rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .sp-includes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--red);
+    transform: rotate(45deg);
+  }
+
+  .sp-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; }
+
+  .sp-chip {
+    padding: 0.28rem 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .sp-chip-aff { border-color: var(--aff-high); color: var(--aff-high); }
+  .sp-chip-warn { border-color: var(--red); color: var(--red-bright); }
+
+  .is-detailed .sp-buy { justify-self: start; margin-top: 0.25rem; }
   .sp-price { font-family: var(--display); color: var(--gold-soft); }
 
   .co-nosponsors {
@@ -350,18 +483,18 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
     const kickerEl = dialog.querySelector<HTMLElement>('[data-cod-kicker]')!;
     const submitBtn = dialog.querySelector<HTMLButtonElement>('[data-cod-submit]')!;
     const sponsorOnly = dialog.querySelectorAll<HTMLElement>('[data-sponsor-only]');
-    const totalEl = root.querySelector<HTMLElement>('[data-total]')!;
-    const qtyInput = root.querySelector<HTMLInputElement>('[data-qty]')!;
+    const totalEl = root.querySelector<HTMLElement>('[data-total]');
+    const qtyInput = root.querySelector<HTMLInputElement>('[data-qty]');
 
     const money = (cents: number) =>
       new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
 
     const selectedTier = () => root.querySelector<HTMLInputElement>('[data-tier]:checked');
-    const qty = () => Math.max(1, Math.min(10, Math.floor(Number(qtyInput.value) || 1)));
+    const qty = () => (qtyInput ? Math.max(1, Math.min(10, Math.floor(Number(qtyInput.value) || 1))) : 1);
 
     const renderTotal = () => {
       const t = selectedTier();
-      if (!t) return;
+      if (!t || !qtyInput || !totalEl) return;
       qtyInput.value = String(qty());
       totalEl.textContent = money(Number(t.dataset.price) * qty());
     };
@@ -371,6 +504,7 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
     root.addEventListener('click', (e) => {
       const step = (e.target as HTMLElement).closest<HTMLElement>('[data-step]');
       if (!step) return;
+      if (!qtyInput) return;
       qtyInput.value = String(Math.max(1, Math.min(10, qty() + Number(step.dataset.step))));
       renderTotal();
     });
@@ -451,7 +585,10 @@ const uid = `${event.id.slice(0, 8)}-${variant}`;
         body.sponsorBusinessDescription = String(fd.get('sponsorBusinessDescription') || '');
       } else {
         url = root.dataset.purchaseUrl!;
-        body.tier = selectedTier()!.value;
+        const t = selectedTier()!;
+        body.tier = t.value;
+        // ticketTypeId pins the exact row (an event can have several VIP tiers).
+        if (t.dataset.ticketTypeId) body.ticketTypeId = t.dataset.ticketTypeId;
         body.quantity = qty();
       }
 

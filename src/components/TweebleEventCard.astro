@@ -8,6 +8,7 @@
 import { asset, maybeAsset } from '../lib/media';
 import { isEventPast, money, ticketTiers, type TweebleEvent } from '../lib/tweeble';
 import TweebleCheckout from './TweebleCheckout.astro';
+import AffiliateCallout from './AffiliateCallout.astro';
 
 interface Props {
   event: TweebleEvent;
@@ -49,6 +50,7 @@ const from = money(Math.min(...tiers.map((t) => t.priceCents)));
     ) : (
       <div class="ev-buy">
         <TweebleCheckout event={event} tiers={tiers} sponsorPackages={event.sponsorPackages} variant="compact" />
+        <AffiliateCallout ratePercent={(event as any).affiliateRatePercent} url={event.url} subject="this event" variant="compact" />
         <a class="link-arrow ev-detail" href={`/events/${event.slug}`}>
           Full event details
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>

@@ -9,6 +9,7 @@
 import Base from '../../layouts/Base.astro';
 import TweebleCheckout from '../../components/TweebleCheckout.astro';
 import PartnerStrip from '../../components/PartnerStrip.astro';
+import AffiliateCallout from '../../components/AffiliateCallout.astro';
 import { asset, maybeAsset } from '../../lib/media';
 import { tweebleEvents, isEventPast, money, ticketTiers, type TweebleEvent } from '../../lib/tweeble';
 
@@ -106,9 +107,13 @@ const eventSchema = {
           {past ? (
             <p class="buy-closed">Sales have closed for this event.</p>
           ) : (
-            <TweebleCheckout event={event} tiers={tiers} sponsorPackages={event.sponsorPackages} />
+            <TweebleCheckout event={event} tiers={tiers} show="tickets" />
           )}
         </div>
+        {!past && (
+          <AffiliateCallout ratePercent={(event as any).affiliateRatePercent} url={event.url} subject="this event" />
+        )}
+
         <div class="poster">
           <img src={cover.full} width={cover.width} height={cover.height} alt={`${event.title} poster`} loading="lazy" decoding="async" sizes="(max-width: 1000px) 90vw, 34vw" />
         </div>
@@ -125,7 +130,7 @@ const eventSchema = {
         </div>
         <div class="sponsor-wrap" data-reveal>
           {event.sponsorPackages.length > 0 ? (
-            <TweebleCheckout event={event} tiers={tiers} sponsorPackages={event.sponsorPackages} />
+            <TweebleCheckout event={event} tiers={tiers} sponsorPackages={event.sponsorPackages} show="sponsors" />
           ) : (
             <p class="sponsor-none card">
               Sponsorship packages for this event have not been published yet. Add them in Tweeble and
