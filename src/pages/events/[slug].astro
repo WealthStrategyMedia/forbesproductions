@@ -73,14 +73,14 @@ const eventSchema = {
     <div class="wrap">
       <div class="ehero-inner">
         <p class="eyebrow">Forbes Productions &amp; The Stained Red Carpet</p>
-        <h1>{event.title}</h1>
+        <h1 data-live="title" data-live-event={event.id}>{event.title}</h1>
 
         {past && <p class="past-flag">This event has taken place.</p>}
 
         <dl class="ehero-meta">
-          <div><dt>Date</dt><dd>{event.dateLabel}</dd></div>
-          <div><dt>Location</dt><dd>{event.locationLabel}</dd></div>
-          {!past && <div><dt>Tickets</dt><dd>From {money(Math.min(...tiers.map((t) => t.priceCents)))}</dd></div>}
+          <div><dt>Date</dt><dd data-live="date" data-live-event={event.id}>{event.dateLabel}</dd></div>
+          <div><dt>Location</dt><dd data-live="location" data-live-event={event.id}>{event.locationLabel}</dd></div>
+          {!past && <div><dt>Tickets</dt><dd data-live="from" data-live-event={event.id}>From {money(Math.min(...tiers.map((t) => t.priceCents)))}</dd></div>}
         </dl>
 
         <div class="btn-row">
@@ -99,7 +99,7 @@ const eventSchema = {
 
   <section class="section">
     <div class="wrap detail">
-      <div class="detail-copy prose" data-reveal set:html={event.descriptionHtml} />
+      <div class="detail-copy prose" data-reveal data-live="description" data-live-event={event.id} set:html={event.descriptionHtml} />
 
       <aside class="detail-buy" id="tickets" data-reveal style="--reveal-delay:110ms">
         <div class="buy-card card">
@@ -111,7 +111,7 @@ const eventSchema = {
           )}
         </div>
         {!past && (
-          <AffiliateCallout ratePercent={event.affiliateRatePercent} url={event.url} subject="this event" />
+          <AffiliateCallout ratePercent={event.affiliateRatePercent} url={event.url} subject="this event" eventId={event.id} />
         )}
 
         <div class="poster">

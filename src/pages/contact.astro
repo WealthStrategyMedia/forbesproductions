@@ -17,6 +17,7 @@ const legacy = pastEvents[0];
 
 const nextEvent = liveNext
   ? {
+      id: liveNext.id,
       label: 'Next event',
       venue: liveNext.locationLabel,
       detail: liveNext.title,
@@ -25,6 +26,7 @@ const nextEvent = liveNext
       mapQuery: liveNext.locationLabel,
     }
   : {
+      id: null,
       label: 'Most recent event',
       venue: legacy.venue,
       detail: legacy.address,
@@ -70,9 +72,9 @@ if (!live) console.warn("[contact] rendered from the committed form snapshot.");
           <div>
             <dt>{nextEvent.label}</dt>
             <dd>
-              <a class="ev-link" href={nextEvent.href}>{nextEvent.detail}</a><br />
-              {nextEvent.venue}<br />
-              <span class="ev-when">{nextEvent.when}</span>
+              <a class="ev-link" href={nextEvent.href} data-live="title" data-live-event={nextEvent.id}>{nextEvent.detail}</a><br />
+              <span data-live="location" data-live-event={nextEvent.id}>{nextEvent.venue}</span><br />
+              <span class="ev-when" data-live="date" data-live-event={nextEvent.id}>{nextEvent.when}</span>
             </dd>
           </div>
         </dl>

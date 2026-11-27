@@ -11,6 +11,10 @@
  *   green  — 15% and above
  *   amber  — 1–14%
  *   muted  — no rate set, stated plainly rather than left blank
+ *
+ * Both states — a rate and no rate — are rendered, with one hidden. That lets
+ * TweebleLive switch between them on a live refresh by toggling attributes,
+ * so none of this markup has to be repeated in a script.
  */
 interface Props {
   /** Null/undefined means the seller has not set a rate. */
@@ -20,15 +24,23 @@ interface Props {
   /** What is being shared, e.g. "this event". */
   subject?: string;
   variant?: 'full' | 'compact';
+  /** Set to keep the rate in step with Tweeble without a redeploy. */
+  eventId?: string | null;
 }
 
-const { ratePercent, url, subject = 'this event', variant = 'full' } = Astro.props;
+const { ratePercent, url, subject = 'this event', variant = 'full', eventId = null } = Astro.props;
 
 const rate = typeof ratePercent === 'number' && ratePercent > 0 ? ratePercent : null;
 const band = rate === null ? 'none' : rate >= 15 ? 'high' : 'mid';
 ---
 
-<aside class:list={['aff', `aff-${band}`, `aff-${variant}`]}>
+<aside
+  class:list={['aff', `aff-${band}`, `aff-${variant}`]}
+  data-aff
+  data-live="affiliate"
+  data-live-event={eventId}
+  data-subject={subject}
+>
   <p class="aff-kicker">
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5" />
@@ -38,30 +50,30 @@ const band = rate === null ? 'none' : rate >= 15 ? 'high' : 'mid';
   </p>
 
   <p class="aff-rate">
-    {rate !== null ? (
-      <><span class="aff-num">{rate}%</span> <span class="aff-of">commission on every sale</span></>
-    ) : (
-      <span class="aff-of aff-of-none">No affiliate commission is set for {subject}</span>
-    )}
+    <span class="aff-has" data-aff-has hidden={rate === null}>
+      <span class="aff-num" data-aff-num>{rate ?? 0}%</span>
+      <span class="aff-of">commission on every sale</span>
+    </span>
+    <span class="aff-of aff-of-none" data-aff-none hidden={rate !== null}>
+      No affiliate commission is set for {subject}
+    </span>
   </p>
 
-  {rate !== null && (
-    <>
-      <p class="aff-body">
-        Create a free Tweeble account, grab your personal link to {subject}, and share it anywhere.
-        Every ticket and sponsorship bought through your link earns you {rate}% — tracked in real
-        time, with no cost to join.
-      </p>
-      <p class="aff-body aff-payout">
-        Withdraw whenever you like from your <strong>My Earnings</strong> dashboard: direct deposit
-        to your bank, PayPal, or a cheque in the post.
-      </p>
-      <a class="aff-cta" href={url} target="_blank" rel="noopener noreferrer">
-        Get your affiliate link
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
-      </a>
-    </>
-  )}
+  <div class="aff-offer" data-aff-offer hidden={rate === null}>
+    <p class="aff-body">
+      Create a free Tweeble account, grab your personal link to {subject}, and share it anywhere.
+      Every ticket and sponsorship bought through your link earns you <span data-aff-rate-inline>{rate ?? 0}%</span> —
+      tracked in real time, with no cost to join.
+    </p>
+    <p class="aff-body aff-payout">
+      Withdraw whenever you like from your <strong>My Earnings</strong> dashboard: direct deposit
+      to your bank, PayPal, or a cheque in the post.
+    </p>
+    <a class="aff-cta" href={url} target="_blank" rel="noopener noreferrer">
+      Get your affiliate link
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+    </a>
+  </div>
 </aside>
 
 <style>
@@ -98,7 +110,10 @@ const band = rate === null ? 'none' : rate >= 15 ? 'high' : 'mid';
     color: var(--band);
   }
 
-  .aff-rate { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
+  .aff-rate { margin: 0; }
+
+  .aff-has { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
+  .aff-has[hidden], .aff-of-none[hidden], .aff-offer[hidden] { display: none; }
 
   .aff-num {
     font-family: var(--display);
@@ -108,7 +123,9 @@ const band = rate === null ? 'none' : rate >= 15 ? 'high' : 'mid';
   }
 
   .aff-of { font-size: 0.95rem; color: var(--paper); }
-  .aff-of-none { color: var(--muted); font-size: 0.92rem; }
+  .aff-of-none { display: block; color: var(--muted); font-size: 0.92rem; }
+
+  .aff-offer { display: grid; gap: 0.6rem; }
 
   .aff-body { margin: 0; font-size: 0.88rem; line-height: 1.6; color: var(--muted); }
   .aff-body strong { color: var(--paper); font-weight: 600; }
@@ -141,3 +158,38 @@ const band = rate === null ? 'none' : rate >= 15 ? 'high' : 'mid';
   .aff-compact .aff-payout { display: none; }
   .aff-compact .aff-body { font-size: 0.83rem; }
 </style>
+
+<script>
+  /* Keep the rate and its colour band in step with Tweeble. See TweebleLive. */
+  document.addEventListener('tweeble:events', (e) => {
+    const byId = (e as CustomEvent).detail.byId as Map<string, any>;
+
+    document.querySelectorAll<HTMLElement>('[data-aff][data-live-event]').forEach((el) => {
+      const ev = byId.get(el.dataset.liveEvent || '');
+      if (!ev) return;
+
+      const raw = Number(ev.affiliateRatePercent);
+      const rate = Number.isFinite(raw) && raw > 0 ? raw : null;
+      const band = rate === null ? 'none' : rate >= 15 ? 'high' : 'mid';
+
+      el.classList.remove('aff-high', 'aff-mid', 'aff-none');
+      el.classList.add(`aff-${band}`);
+
+      const has = el.querySelector<HTMLElement>('[data-aff-has]');
+      const none = el.querySelector<HTMLElement>('[data-aff-none]');
+      const offer = el.querySelector<HTMLElement>('[data-aff-offer]');
+      if (has) has.hidden = rate === null;
+      if (none) none.hidden = rate !== null;
+      if (offer) offer.hidden = rate === null;
+
+      if (rate !== null) {
+        const num = el.querySelector<HTMLElement>('[data-aff-num]');
+        const inline = el.querySelector<HTMLElement>('[data-aff-rate-inline]');
+        if (num) num.textContent = `${rate}%`;
+        if (inline) inline.textContent = `${rate}%`;
+      } else if (none) {
+        none.textContent = `No affiliate commission is set for ${el.dataset.subject || 'this event'}`;
+      }
+    });
+  });
+</script>

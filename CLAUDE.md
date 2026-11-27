@@ -73,5 +73,14 @@ submissions post straight to Tweeble from the browser.
 - Events are pulled from Tweeble by `scripts/sync-events.mjs` as a prebuild step, not fetched inside
   Astro. Pages read `tweebleEvents` / `upcomingTweebleEvents()` from `src/lib/tweeble.ts`. The
   legacy February event still lives in `src/data/event.ts` with its own bespoke page.
+- **That snapshot is the floor, not the ceiling.** `TweebleLive.astro` (mounted in `Base.astro`)
+  re-fetches the feed in the browser on every page view and patches what changed, so Tweeble edits
+  do not wait for a deploy. Anything rendered from event data needs a hook or it will go stale:
+  plain text gets `data-live="<field>" data-live-event={event.id}`; a block with its own markup
+  listens for the `tweeble:events` event and patches itself. A **new event** still needs a build,
+  because its detail page is a route.
+- Ticket rows and sponsor cards are deliberately uniform — the quantity stepper is always rendered
+  and merely disabled when sold out — so a live refresh can patch a row instead of rebuilding it,
+  and can clone one to add a ticket type that did not exist at build time.
 - Checkout mounts Stripe Embedded Checkout on our page from Tweeble's `clientSecret`. Never build a
   card input by hand — card data must stay inside Stripe's iframe.

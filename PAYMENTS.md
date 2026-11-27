@@ -189,6 +189,36 @@ Detail pages are generated per event by `src/pages/events/[slug].astro` via
 Card details are entered inside Stripe's iframe, so they never touch this site
 or Tweeble's API. Stripe.js is only fetched once someone opens checkout.
 
+### Live refresh — Tweeble edits appear without a deploy
+
+Pages are static, so everything about an event is baked in at build time by
+`scripts/sync-events.mjs`. `TweebleLive.astro`, mounted once in `Base.astro`,
+re-fetches the same feed in the browser on **every page view** and patches what
+changed, so an edit made in Tweeble shows on the next page load.
+
+The baked-in values are what paints first — no spinner, no layout shift — and a
+failed fetch just leaves them in place. Pages with no event data never fetch at
+all. A returning visitor also refreshes on tab focus, at most once a minute.
+
+What is live: title, date, location, "From $X", the description, every ticket
+type (name, price, inclusions, affiliate rate, sold-out) **including types
+added or withdrawn since the last deploy**, every sponsor package, and the
+affiliate rate with its colour band.
+
+How a block opts in:
+
+- Plain text fields carry `data-live="<field>" data-live-event="<id>"`.
+- Blocks with their own markup — the ticket list, sponsor packages, the
+  affiliate callout — listen for the `tweeble:events` event that
+  `TweebleLive` dispatches and patch themselves, so no markup is duplicated in
+  a script. New rows are **cloned from an existing one** for the same reason.
+  A refresh is skipped while the checkout dialog is open, so the page cannot
+  shift under someone on Stripe's form.
+
+**The one thing this cannot do** is add a *new event*: its detail page does not
+exist as a route until the site is built. A new event in Tweeble still needs a
+deploy. Point a Tweeble webhook at a Netlify build hook to make that automatic.
+
 ### Mixed baskets (GA + VIP in one go)
 
 Every ticket type has its own quantity stepper, and the card shows a running

@@ -1,0 +1,148 @@
+---
+/**
+ * Keeps event data current without a redeploy.
+ *
+ * Pages here are static: event copy, prices, ticket types and sponsor packages
+ * are baked in at build time by `scripts/sync-events.mjs`. This component
+ * re-fetches that same Tweeble feed in the browser on every page view and
+ * patches whatever changed, so an edit made in Tweeble appears on the next
+ * page load instead of the next deploy.
+ *
+ * The baked-in values are what paints first, so there is no spinner and no
+ * layout shift, and a failed fetch simply leaves them in place. The build-time
+ * snapshot therefore stays the floor, never a stale ceiling.
+ *
+ * Two ways to opt in:
+ *
+ *   1. Plain fields mark themselves `data-live="<field>" data-live-event="<id>"`
+ *      and this script writes their text.
+ *   2. Blocks with markup of their own — the ticket list, the sponsor
+ *      packages, the affiliate callout — listen for the `tweeble:events`
+ *      event dispatched at the end and patch themselves, so their markup stays
+ *      in the component that owns it.
+ *
+ * What this cannot do: a brand-new event still needs a deploy, because its
+ * detail page does not exist as a route until the site is built. Everything
+ * about an event that is already on the site is live. See PAYMENTS.md.
+ *
+ * Mounted once in Base.astro. The fetch is skipped entirely on pages that show
+ * no event data.
+ */
+---
+
+<script>
+  const FEED = 'https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/events';
+
+  const money = (cents: number) =>
+    new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    }).format(cents / 100);
+
+  /** Cheapest ticket, for the "From $X" lines. */
+  function minPrice(ev: any): number | null {
+    const prices = Array.isArray(ev.tickets) && ev.tickets.length > 0
+      ? ev.tickets.filter((t: any) => !t.soldOut).map((t: any) => Number(t.priceCents))
+      : [Number(ev.ticketPriceCents)];
+    const valid = prices.filter((p: number) => Number.isFinite(p));
+    return valid.length > 0 ? Math.min(...valid) : null;
+  }
+
+  /** Write text only when it actually differs, to avoid pointless repaints. */
+  const setText = (el: Element, value: unknown) => {
+    const next = String(value ?? '').trim();
+    if (next && el.textContent?.trim() !== next) el.textContent = next;
+  };
+
+  /**
+   * The description is rich HTML from Tweeble. The build injects it too, but
+   * at runtime it is worth dropping anything executable on the way in — a
+   * cheap guard that costs nothing, since descriptions are prose.
+   */
+  function setHtml(el: Element, html: string) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    tpl.content.querySelectorAll('script, style, iframe, object, embed, link').forEach((n) => n.remove());
+    tpl.content.querySelectorAll('*').forEach((n) => {
+      for (const attr of Array.from(n.attributes)) {
+        const name = attr.name.toLowerCase();
+        const value = attr.value.trim().toLowerCase();
+        if (name.startsWith('on') || ((name === 'href' || name === 'src') && value.startsWith('javascript:'))) {
+          n.removeAttribute(attr.name);
+        }
+      }
+    });
+    const next = tpl.innerHTML;
+    if (next && el.innerHTML !== next) el.innerHTML = next;
+  }
+
+  async function refresh() {
+    const fields = Array.from(document.querySelectorAll<HTMLElement>('[data-live-event]'));
+    if (fields.length === 0) return; // nothing on this page comes from the feed
+
+    let events: any[];
+    try {
+      const res = await fetch(FEED, {
+        headers: { accept: 'application/json' },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      events = await res.json();
+      if (!Array.isArray(events)) throw new Error('expected an array');
+    } catch (err) {
+      // The page already shows the build-time copy; leave it alone.
+      console.warn('[tweeble] live refresh skipped —', (err as Error).message);
+      return;
+    }
+
+    const byId = new Map<string, any>(events.map((e) => [String(e.id), e]));
+
+    for (const el of fields) {
+      const ev = byId.get(el.dataset.liveEvent || '');
+      if (!ev) continue;
+
+      switch (el.dataset.live) {
+        case 'title':
+          setText(el, ev.title);
+          break;
+        case 'date':
+          setText(el, ev.dateLabel);
+          break;
+        case 'location':
+          setText(el, ev.locationLabel);
+          break;
+        case 'from': {
+          const p = minPrice(ev);
+          if (p != null) setText(el, `From ${money(p)}`);
+          break;
+        }
+        case 'description':
+          if (ev.descriptionHtml) setHtml(el, ev.descriptionHtml);
+          break;
+      }
+    }
+
+    // Keep the tab title in step with a retitled event.
+    const h1 = document.querySelector<HTMLElement>('h1[data-live="title"]');
+    if (h1) {
+      const name = h1.textContent?.trim();
+      if (name) document.title = `${name} | Forbes Productions`;
+    }
+
+    // Hand the feed to the blocks that render their own markup.
+    document.dispatchEvent(new CustomEvent('tweeble:events', { detail: { events, byId } }));
+  }
+
+  refresh();
+
+  // A visitor coming back to the tab after a while gets current prices too.
+  let last = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - last < 60_000) return;
+    last = Date.now();
+    refresh();
+  });
+</script>

@@ -55,42 +55,46 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
   {showTickets && (
   <>
   <div class="co-tiers" role="group" aria-label="Ticket types">
+    {/* Every row carries the same shape — stepper included, disabled when sold
+        out and hidden by CSS — so a live refresh can patch a row in place
+        rather than rebuild the markup. See TweebleLive.astro. */}
     {tiers.map((t, i) => (
-      <div class:list={['tier', t.soldOut && 'is-sold-out']}>
+      <div class:list={['tier', t.soldOut && 'is-sold-out']} data-tier-row data-ticket-type-id={t.id}>
         <div class="tier-main">
-          <span class="tier-name" id={`tname-${uid}-${i}`}>{t.name}</span>
-          <span class="tier-price">{t.soldOut ? 'Sold out' : money(t.priceCents)}</span>
+          <span class="tier-name" id={`tname-${uid}-${i}`} data-tier-name>{t.name}</span>
+          <span class="tier-price" data-tier-price>{t.soldOut ? 'Sold out' : money(t.priceCents)}</span>
         </div>
 
-        {(t.includes?.length ?? 0) > 0 && (
-          <p class="tier-inc">{t.includes!.join(' · ')}</p>
-        )}
+        <p class="tier-inc" data-tier-inc hidden={(t.includes?.length ?? 0) === 0}>
+          {(t.includes ?? []).join(' · ')}
+        </p>
 
-        {t.affiliateRatePercent
-          ? <p class="tier-aff">{t.affiliateRatePercent}% affiliate commission</p>
-          : <p class="tier-aff tier-aff-none">No affiliate commission on this ticket</p>}
+        <p class:list={['tier-aff', !t.affiliateRatePercent && 'tier-aff-none']} data-tier-aff>
+          {t.affiliateRatePercent
+            ? `${t.affiliateRatePercent}% affiliate commission`
+            : 'No affiliate commission on this ticket'}
+        </p>
 
-        {!t.soldOut && (
-          <div class="qty" role="group" aria-labelledby={`tname-${uid}-${i}`}>
-            <button type="button" class="qty-btn" data-step="-1" aria-label={`One fewer ${t.name}`}>&minus;</button>
-            <input
-              class="qty-input"
-              type="number"
-              min="0"
-              max="10"
-              step="1"
-              value={i === 0 ? 1 : 0}
-              inputmode="numeric"
-              aria-label={`Quantity of ${t.name}`}
-              data-qty
-              data-tier={t.tier ?? 'general'}
-              data-ticket-type-id={t.id}
-              data-ticket-name={t.name}
-              data-price={t.priceCents}
-            />
-            <button type="button" class="qty-btn" data-step="1" aria-label={`One more ${t.name}`}>+</button>
-          </div>
-        )}
+        <div class="qty" role="group" aria-labelledby={`tname-${uid}-${i}`}>
+          <button type="button" class="qty-btn" data-step="-1" aria-label={`One fewer ${t.name}`}>&minus;</button>
+          <input
+            class="qty-input"
+            type="number"
+            min="0"
+            max="10"
+            step="1"
+            value={i === 0 && !t.soldOut ? 1 : 0}
+            disabled={t.soldOut}
+            inputmode="numeric"
+            aria-label={`Quantity of ${t.name}`}
+            data-qty
+            data-tier={t.tier ?? 'general'}
+            data-ticket-type-id={t.id}
+            data-ticket-name={t.name}
+            data-price={t.priceCents}
+          />
+          <button type="button" class="qty-btn" data-step="1" aria-label={`One more ${t.name}`}>+</button>
+        </div>
       </div>
     ))}
   </div>
@@ -116,14 +120,14 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
           variant inside a listing card keeps to name and price. */}
       <ul class:list={['sponsor-list', variant === 'full' && 'is-detailed']}>
         {sponsorPackages.map((p) => (
-          <li class="sp">
+          <li class="sp" data-sp-row data-package-id={p.id}>
             <div class="sp-head">
-              <span class="sp-name">{p.name}</span>
-              <span class="sp-price">{money(p.priceCents)}</span>
+              <span class="sp-name" data-sp-name>{p.name}</span>
+              <span class="sp-price" data-sp-price>{money(p.priceCents)}</span>
             </div>
 
             {variant === 'full' && (p.includes?.length ?? 0) > 0 && (
-              <ul class="sp-includes">
+              <ul class="sp-includes" data-sp-includes>
                 {p.includes!.map((inc) => <li>{inc}</li>)}
               </ul>
             )}
@@ -245,6 +249,8 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
 
   .tier.is-sold-out { opacity: 0.45; }
   .tier.is-sold-out .tier-price { color: var(--muted); }
+  .tier.is-sold-out .qty { display: none; }
+  .tier-inc[hidden] { display: none; }
 
   .tier .qty { justify-self: start; margin-top: 0.35rem; }
 
@@ -571,7 +577,9 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
     const totalEl = root.querySelector<HTMLElement>('[data-total]');
     const countEl = root.querySelector<HTMLElement>('[data-count-label]');
     const openBtn = root.querySelector<HTMLButtonElement>('[data-open="ticket"]');
-    const qtyInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-qty]'));
+    /* Re-queried on every use: a live refresh can add or drop ticket types. */
+    const qtyInputs = () => Array.from(root.querySelectorAll<HTMLInputElement>('[data-qty]'));
+    const hasTickets = !!root.querySelector('[data-open="ticket"]');
 
     const eventId = root.dataset.eventId || '';
     const BASKET_KEY = `fp-basket:${eventId}`;
@@ -584,21 +592,21 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
 
     /** The picked ticket types, in the order they are listed. */
     const lines = (): Line[] =>
-      qtyInputs
+      qtyInputs()
         .map((i) => ({
           ticketTypeId: i.dataset.ticketTypeId || '',
           tier: i.dataset.tier || 'general',
           name: i.dataset.ticketName || 'Ticket',
           price: Number(i.dataset.price) || 0,
-          qty: clampQty(i.value),
+          qty: i.disabled ? 0 : clampQty(i.value),
         }))
         .filter((l) => l.qty > 0);
 
     const render = () => {
       let count = 0;
       let total = 0;
-      qtyInputs.forEach((i) => {
-        const q = clampQty(i.value);
+      qtyInputs().forEach((i) => {
+        const q = i.disabled ? 0 : clampQty(i.value);
         if (i.value !== String(q)) i.value = String(q);
         i.closest('.tier')?.classList.toggle('is-picked', q > 0);
         count += q;
@@ -620,7 +628,7 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
       input.value = String(clampQty(clampQty(input.value) + Number(step.dataset.step)));
       render();
     });
-    if (qtyInputs.length > 0) render();
+    if (hasTickets) render();
 
     const linesHtml = (ls: Line[]) => {
       const total = ls.reduce((s, l) => s + l.qty * l.price, 0);
@@ -863,10 +871,164 @@ const uid = `${event.id.slice(0, 8)}-${variant}-${show}`;
       }
     });
 
+
+    /* ──────────────────────────────────────────── live refresh ─────────
+     * TweebleLive re-fetches the events feed on every page view. Ticket rows
+     * and sponsor cards are patched in place here, in the component that owns
+     * their markup — new rows are cloned from an existing one so the markup is
+     * never duplicated in a script. Quantities a visitor has already picked
+     * are preserved.
+     */
+    const setTextIfChanged = (el: Element | null, value: string) => {
+      if (el && el.textContent?.trim() !== value) el.textContent = value;
+    };
+
+    function patchTiers(ev: any) {
+      const list = root.querySelector<HTMLElement>('.co-tiers');
+      const feed = Array.isArray(ev.tickets) ? ev.tickets : [];
+      if (!list || feed.length === 0) return;
+
+      const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-tier-row]'));
+      const proto = rows[0];
+      if (!proto) return;
+
+      const existing = new Map(rows.map((r) => [r.dataset.ticketTypeId || '', r]));
+      const seen = new Set<string>();
+
+      feed.forEach((t: any) => {
+        const id = String(t.id);
+        seen.add(id);
+
+        let row = existing.get(id);
+        if (!row) {
+          // A ticket type added in Tweeble since the last deploy.
+          row = proto.cloneNode(true) as HTMLElement;
+          row.dataset.ticketTypeId = id;
+          const fresh = row.querySelector<HTMLInputElement>('[data-qty]');
+          if (fresh) fresh.value = '0';
+          const label = row.querySelector('[data-tier-name]');
+          // The cloned id would collide with the row it came from.
+          if (label) label.id = `${label.id || 'tname'}-${id.slice(0, 8)}`;
+          const group = row.querySelector('.qty');
+          if (group && label?.id) group.setAttribute('aria-labelledby', label.id);
+          list.appendChild(row);
+        }
+
+        const soldOut = !!t.soldOut;
+        row.classList.toggle('is-sold-out', soldOut);
+        setTextIfChanged(row.querySelector('[data-tier-name]'), String(t.name ?? 'Ticket'));
+        setTextIfChanged(row.querySelector('[data-tier-price]'), soldOut ? 'Sold out' : money(Number(t.priceCents) || 0));
+
+        const inc = row.querySelector<HTMLElement>('[data-tier-inc]');
+        if (inc) {
+          const list2 = Array.isArray(t.includes) ? t.includes : [];
+          inc.hidden = list2.length === 0;
+          setTextIfChanged(inc, list2.join(' · '));
+        }
+
+        const aff = row.querySelector<HTMLElement>('[data-tier-aff]');
+        if (aff) {
+          const rate = Number(t.affiliateRatePercent);
+          const has = Number.isFinite(rate) && rate > 0;
+          aff.classList.toggle('tier-aff-none', !has);
+          setTextIfChanged(aff, has ? `${rate}% affiliate commission` : 'No affiliate commission on this ticket');
+        }
+
+        const input = row.querySelector<HTMLInputElement>('[data-qty]');
+        if (input) {
+          input.dataset.tier = String(t.tier ?? 'general');
+          input.dataset.ticketTypeId = id;
+          input.dataset.ticketName = String(t.name ?? 'Ticket');
+          input.dataset.price = String(Number(t.priceCents) || 0);
+          input.setAttribute('aria-label', `Quantity of ${t.name ?? 'ticket'}`);
+          input.disabled = soldOut;
+          if (soldOut) input.value = '0';
+        }
+      });
+
+      // A ticket type withdrawn in Tweeble must stop being buyable.
+      rows.forEach((r) => {
+        if (!seen.has(r.dataset.ticketTypeId || '')) r.remove();
+      });
+
+      render();
+    }
+
+    function patchSponsors(ev: any) {
+      const list = root.querySelector<HTMLElement>('.sponsor-list');
+      const feed = Array.isArray(ev.sponsorPackages) ? ev.sponsorPackages : [];
+      if (!list) return;
+
+      const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-sp-row]'));
+      const proto = rows[0];
+      if (!proto || feed.length === 0) return;
+
+      const existing = new Map(rows.map((r) => [r.dataset.packageId || '', r]));
+      const seen = new Set<string>();
+
+      feed.forEach((p: any) => {
+        const id = String(p.id);
+        seen.add(id);
+
+        let row = existing.get(id);
+        if (!row) {
+          row = proto.cloneNode(true) as HTMLElement;
+          row.dataset.packageId = id;
+          list.appendChild(row);
+        }
+
+        setTextIfChanged(row.querySelector('[data-sp-name]'), String(p.name ?? 'Sponsor'));
+        setTextIfChanged(row.querySelector('[data-sp-price]'), money(Number(p.priceCents) || 0));
+
+        const inc = row.querySelector<HTMLElement>('[data-sp-includes]');
+        if (inc) {
+          const items: string[] = Array.isArray(p.includes) ? p.includes : [];
+          const current = Array.from(inc.children).map((li) => li.textContent?.trim());
+          if (current.length !== items.length || items.some((v, i) => current[i] !== v)) {
+            inc.replaceChildren(
+              ...items.map((text) => {
+                const li = document.createElement('li');
+                li.textContent = text;
+                return li;
+              }),
+            );
+          }
+          inc.hidden = items.length === 0;
+        }
+
+        const buy = row.querySelector<HTMLElement>('[data-open="sponsor"]');
+        if (buy) {
+          buy.dataset.packageId = id;
+          buy.dataset.packageName = String(p.name ?? 'Sponsor');
+          buy.dataset.packagePrice = String(Number(p.priceCents) || 0);
+          buy.dataset.packageUrl = String(p.purchaseUrl || `${root.dataset.sponsorBase}/${id}/purchase`);
+          setTextIfChanged(buy, `Sponsor as ${p.name ?? 'Sponsor'}`);
+        }
+      });
+
+      rows.forEach((r) => {
+        if (!seen.has(r.dataset.packageId || '')) r.remove();
+      });
+    }
+
+    document.addEventListener('tweeble:events', (e) => {
+      const ev = ((e as CustomEvent).detail.byId as Map<string, any>).get(eventId);
+      if (!ev) return;
+      // A checkout open on Stripe's form must not have the page shift under it.
+      if (dialog.open) return;
+      try {
+        patchTiers(ev);
+        patchSponsors(ev);
+        const title = dialog.querySelector('[data-cod-title]');
+        if (title && ev.title) setTextIfChanged(title, String(ev.title));
+      } catch (err) {
+        console.warn('[tweeble] could not apply the live refresh —', (err as Error).message);
+      }
+    });
     /* ───────────────────────────────────────── returning from Stripe ─── */
     // Only the instance that renders ticket controls owns a basket, and only
     // the event whose checkout started the payment reacts to the return.
-    if (qtyInputs.length > 0 && new URLSearchParams(location.search).get('status') === 'complete') {
+    if (hasTickets && new URLSearchParams(location.search).get('status') === 'complete') {
       let last: string | null = null;
       try { last = sessionStorage.getItem(LAST_KEY); } catch {}
 
