@@ -145,7 +145,11 @@ export const natasha = {
   poster: 'natasha-poster-2026',
   /** Earlier one-sheet, kept for the gallery. */
   posterLegacy: 'poster-natasha-1',
+  // Key art, used where the film is illustrated rather than played.
   still: 'mv5byjmwowy2zjutowvmzs00nmzjlwi0nzmtoduyngi5mgviztczxkeyxk',
+  // Opening frame of the video, used as the play-button poster so the
+  // thumbnail matches what actually plays.
+  trailerStill: 'natasha-trailer-still',
   externalSite: 'http://www.natashamailorderbride.com/',
   // Official trailer on YouTube; replaced the older Vimeo reel Nov 2026.
   youtubeId: 'vlXrdMgqbN4',

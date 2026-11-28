@@ -90,7 +90,7 @@ export const poweredBy = {
   name: 'Tweeble',
   media: 'tweeble-logo',
   href: 'https://tweeble.com',
-  blurb: 'Events, ticketing, fundraising and bookings for this site are powered by Tweeble.',
+  blurb: 'Events, ticketing, fundraising, bookings and contact forms for this site are powered by Tweeble.',
 };
 
 export const partners = [

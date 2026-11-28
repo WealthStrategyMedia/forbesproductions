@@ -203,7 +203,7 @@ const featured = press.slice(0, 3);
       </div>
 
       <div class="film-media" data-reveal style="--reveal-delay:130ms">
-        <VideoEmbed provider="youtube" id={natasha.youtubeId} title="Watch the trailer" poster={natasha.still} />
+        <VideoEmbed provider="youtube" id={natasha.youtubeId} title="Watch the trailer" poster={natasha.trailerStill} />
         <div class="film-stills" data-zoom-group>
           {galleries.items.natasha.slice(0, 3).map((k) => (
             <Figure media={k} context="Natasha: Escape to America" ratio="1 / 1" sizes="14vw" />

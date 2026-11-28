@@ -235,6 +235,20 @@ records.push(await emit(
 ));
 
 /*
+ * 2b. Poster frame for the Natasha video embed.
+ *
+ * The embed is a click-to-play facade, so its poster is the only thing a
+ * visitor sees until they click. It used to show the film's key art, which
+ * meant swapping the video underneath changed nothing visible and read as if
+ * the swap had not happened. This is the opening frame of the video itself,
+ * pulled from YouTube, so the thumbnail matches what plays.
+ */
+records.push(await emit(
+  'natasha-trailer-still',
+  sharp(path.join(C, 'Photos', 'natasha_movie', 'natasha_trailer_still.jpg')),
+));
+
+/*
  * 3b. Spotlight replacements — magazine covers, award art and red carpet
  * press shots supplied Nov 2026, swapped into the home page rail in place of
  * six candid event photos.
