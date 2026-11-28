@@ -7,8 +7,8 @@
  * shape is flat — keyed by Tweeble's own field ids — plus the `website_url`
  * honeypot and `sourceUrl`, matching their embed script exactly.
  *
- * Unlike StubForm (still used by the sponsor, press and training enquiries)
- * this one really sends.
+ * Unlike StubForm (still used by the sponsor and training enquiries) this one
+ * really sends. Element ids are namespaced per form so several can coexist.
  */
 import { STATIC_FIELD_TYPES, type TweebleForm } from '../lib/tweeble';
 
@@ -20,6 +20,10 @@ interface Props {
 
 const { form, title, note } = Astro.props;
 const fields = form.fields.filter((f) => !STATIC_FIELD_TYPES.has(f.type));
+
+/* Element ids are namespaced per form: the site now renders more than one of
+   these, and duplicate ids would break every label association. */
+const uid = form.id.slice(0, 8);
 
 /** Reproduces the previous layout: everything half-width except the message. */
 const isWide = (type: string) => ['textarea', 'checkboxes', 'radio', 'checkbox'].includes(type);
@@ -36,7 +40,7 @@ const inputType = (t: string): InputType =>
 
 <form
   class="sform"
-  id="tweeble-contact"
+  id={`tweeble-form-${uid}`}
   data-tweeble-form
   data-submit-url={form.submitUrl}
   data-success={form.successMessage}
@@ -47,7 +51,7 @@ const inputType = (t: string): InputType =>
 
   <div class="sform-grid">
     {fields.map((f) => {
-      const fid = `tw-${f.id}`;
+      const fid = `tw-${uid}-${f.id}`;
       const wide = isWide(f.type);
 
       if (f.type === 'textarea') {
@@ -120,8 +124,8 @@ const inputType = (t: string): InputType =>
   {/* Tweeble's spam honeypot — must stay empty and must stay out of the tab
       order and the accessibility tree. */}
   <div class="hp" aria-hidden="true">
-    <label for="tw-website_url">Leave this field empty</label>
-    <input type="text" id="tw-website_url" name="website_url" tabindex="-1" autocomplete="off" />
+    <label for={`tw-${uid}-website_url`}>Leave this field empty</label>
+    <input type="text" id={`tw-${uid}-website_url`} name="website_url" tabindex="-1" autocomplete="off" />
   </div>
 
   <div class="sform-foot">
@@ -262,9 +266,9 @@ const inputType = (t: string): InputType =>
 </style>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>('[data-tweeble-form]');
-
-  if (form) {
+  /* Every instance on the page, not just the first — the site renders more
+     than one of these now. */
+  document.querySelectorAll<HTMLFormElement>('[data-tweeble-form]').forEach((form) => {
     const result = form.querySelector<HTMLElement>('[data-form-result]')!;
     const button = form.querySelector<HTMLButtonElement>('[data-submit]')!;
     const submitUrl = form.dataset.submitUrl!;
@@ -331,5 +335,5 @@ const inputType = (t: string): InputType =>
         button.textContent = originalLabel;
       }
     });
-  }
+  });
 </script>

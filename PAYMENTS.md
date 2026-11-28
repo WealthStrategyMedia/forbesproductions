@@ -19,7 +19,7 @@ This document lists every place that needs to change when Tweeble is switched on
 | 2 | Event sponsorship | `/events/stained-red-carpet#sponsor` | `SponsorTiers.astro` | "Sponsor Now" names the package, then shows a notice |
 | 3 | Film sponsorship | `/natasha#sponsor` | `SponsorTiers.astro` | Same as above |
 | 4 | Sponsor enquiry form | `/events/stained-red-carpet#sponsor-form` | `StubForm.astro` | Validates, then reports "not connected" |
-| 5 | Media accreditation form | `/events/stained-red-carpet#press` | `StubForm.astro` | Same |
+| ~~5~~ | ~~Media accreditation form~~ | `/events/stained-red-carpet#press` | **live** — `TweebleForm.astro` | Posts to Tweeble form `bfb79c49` |
 | ~~6~~ | ~~Contact form~~ | `/contact` | `TweebleForm.astro` | **LIVE** — really submits to Tweeble |
 | 7 | Training enquiry form | `/training#enquire` | `StubForm.astro` | Same |
 | 8 | Event gallery access code | `/event-gallery` | inline script in the page | Always shows the preview gallery |

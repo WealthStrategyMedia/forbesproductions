@@ -40,15 +40,20 @@ title/description/canonical, and pages without exactly one `<h1>`. Run it before
 
 ## Payment and form flows are intentionally broken
 
-Ticket checkout, sponsorship checkout and the sponsor/press/training enquiry forms are rendered but
-inert, pending Tweeble. Each shows a `PendingNotice`. **Do not "fix" them into working submissions.**
+The sponsor and training enquiry forms are rendered but inert, pending Tweeble. Each shows a
+`PendingNotice`. **Do not "fix" them into working submissions.**
 
-**Live, not stubbed:** the contact form, the events feed, and ticket/sponsor checkout.
+**Live, not stubbed:** the contact form, the press accreditation form, the events feed, and
+ticket/sponsor checkout.
 
-The **contact form** It uses `TweebleForm.astro`, not `StubForm.astro`:
-the field definition is fetched from Tweeble at build time (with a committed fallback snapshot) and
-submissions post straight to Tweeble from the browser.
-[PAYMENTS.md](PAYMENTS.md) lists all nine stubs and exactly what to change when Tweeble lands.
+**Live forms use `TweebleForm.astro`, not `StubForm.astro`.** The field definition is fetched from
+Tweeble at build time by `getForm()` in `src/lib/tweeble.ts`, with a committed snapshot beside it as
+a fallback so a Tweeble outage cannot empty the form or fail the build; submissions post straight to
+Tweeble from the browser. Adding another form is three steps: commit a snapshot of its GET, add a
+`getXForm()` one-liner, and render `<TweebleForm form={…} />`. Element ids are namespaced per form,
+so several can sit on one page. Note the labels and the submit button text come from Tweeble — to
+change them, edit the form there, not here.
+[PAYMENTS.md](PAYMENTS.md) lists the remaining stubs and exactly what to change when Tweeble lands.
 
 ## Gotchas discovered the hard way
 

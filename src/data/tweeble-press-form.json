@@ -1,0 +1,70 @@
+{
+ "id": "bfb79c49-e573-4bbb-9d1d-93fdcf0d4af2",
+ "name": "Press Access Application Form",
+ "description": null,
+ "submitLabel": "Send Message",
+ "successMessage": "Thank you! Your message has been sent.",
+ "fields": [
+  {
+   "id": "f_70a756a4",
+   "preset": "full_name",
+   "type": "text",
+   "label": "Full name",
+   "placeholder": "Jane Smith",
+   "required": true
+  },
+  {
+   "id": "f_379a7176",
+   "preset": "custom_text",
+   "type": "text",
+   "label": "Media Organization / Publication",
+   "required": false
+  },
+  {
+   "id": "f_092e70ea",
+   "preset": "email",
+   "type": "email",
+   "label": "Email address",
+   "placeholder": "you@example.com",
+   "required": true
+  },
+  {
+   "id": "f_033a23d1",
+   "preset": "phone",
+   "type": "tel",
+   "label": "Phone number",
+   "placeholder": "(555) 123-4567",
+   "required": false
+  },
+  {
+   "id": "f_a98ab2fa",
+   "preset": "custom_text",
+   "type": "text",
+   "label": "Website / Portfolio / Social LInks",
+   "required": false
+  },
+  {
+   "id": "f_4cb20b85",
+   "preset": "custom_checkboxes",
+   "type": "checkboxes",
+   "label": "Types of coverage",
+   "required": false,
+   "options": [
+    "Photography",
+    "Video",
+    "Article",
+    "Social Media",
+    "Other"
+   ]
+  },
+  {
+   "id": "f_4d13f199",
+   "preset": "custom_textarea",
+   "type": "textarea",
+   "label": "Additional notes",
+   "required": false
+  }
+ ],
+ "submitUrl": "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/contact-forms/bfb79c49-e573-4bbb-9d1d-93fdcf0d4af2/submit",
+ "embedScriptUrl": "https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/contact-forms/bfb79c49-e573-4bbb-9d1d-93fdcf0d4af2/embed.js"
+}

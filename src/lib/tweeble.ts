@@ -13,7 +13,8 @@
  * back to the committed snapshot in src/data/tweeble-contact-form.json rather
  * than failing the build and taking the contact page offline.
  */
-import snapshot from '../data/tweeble-contact-form.json';
+import contactSnapshot from '../data/tweeble-contact-form.json';
+import pressSnapshot from '../data/tweeble-press-form.json';
 
 export type TweebleField = {
   id: string;
@@ -37,15 +38,31 @@ export type TweebleForm = {
   embedScriptUrl?: string;
 };
 
-export const CONTACT_FORM_URL =
-  'https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/contact-forms/c1b65c99-dd16-44a4-b6d2-ff3061798c01';
+const FORMS_BASE =
+  'https://www.tweeble.com/api/public/422a013f-a1d9-4563-aeb1-e8dd85e1774b/contact-forms';
+
+export const CONTACT_FORM_URL = `${FORMS_BASE}/c1b65c99-dd16-44a4-b6d2-ff3061798c01`;
+export const PRESS_FORM_URL = `${FORMS_BASE}/bfb79c49-e573-4bbb-9d1d-93fdcf0d4af2`;
 
 /** Types that carry no input and are rendered as copy rather than a control. */
 export const STATIC_FIELD_TYPES = new Set(['heading', 'paragraph']);
 
-export async function getContactForm(): Promise<{ form: TweebleForm; live: boolean }> {
+/**
+ * Fetch a form definition at build time, falling back to the snapshot
+ * committed beside it.
+ *
+ * A build must never fail, or render an empty form, because Tweeble happened
+ * to be unreachable from the build runner. The cost is that editing a form in
+ * Tweeble needs a redeploy to show up — point a Tweeble webhook at a Netlify
+ * build hook if that should be automatic.
+ */
+async function getForm(
+  label: string,
+  url: string,
+  fallback: unknown,
+): Promise<{ form: TweebleForm; live: boolean }> {
   try {
-    const res = await fetch(CONTACT_FORM_URL, {
+    const res = await fetch(url, {
       headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(10_000),
     });
@@ -57,11 +74,14 @@ export async function getContactForm(): Promise<{ form: TweebleForm; live: boole
     return { form, live: true };
   } catch (err) {
     console.warn(
-      `[tweeble] contact form fetch failed (${(err as Error).message}) — using the committed snapshot.`,
+      `[tweeble] ${label} fetch failed (${(err as Error).message}) — using the committed snapshot.`,
     );
-    return { form: snapshot as TweebleForm, live: false };
+    return { form: fallback as TweebleForm, live: false };
   }
 }
+
+export const getContactForm = () => getForm('contact form', CONTACT_FORM_URL, contactSnapshot);
+export const getPressForm = () => getForm('press form', PRESS_FORM_URL, pressSnapshot);
 
 /* ───────────────────────────────────────────────────────────────── events ── */
 

@@ -5,15 +5,21 @@ import PhotoGrid from '../../components/PhotoGrid.astro';
 import TicketPicker from '../../components/TicketPicker.astro';
 import SponsorTiers from '../../components/SponsorTiers.astro';
 import StubForm from '../../components/StubForm.astro';
+import TweebleForm from '../../components/TweebleForm.astro';
 import PartnerStrip from '../../components/PartnerStrip.astro';
 import PendingNotice from '../../components/PendingNotice.astro';
 import { event } from '../../data/event';
 import { asset } from '../../lib/media';
 import galleries from '../../data/galleries.json';
+import { getPressForm } from '../../lib/tweeble';
 
 const hero = asset(event.hero);
 const nightPhotos = [...galleries.items.redcarpet, ...galleries.items.fashion];
 const isPast = event.status === 'past';
+
+// Press accreditation is live, posted straight to Tweeble from the browser.
+const { form: pressForm, live: pressLive } = await getPressForm();
+if (!pressLive) console.warn('[press] rendered from the committed form snapshot.');
 
 const eventSchema = {
   '@context': 'https://schema.org',
@@ -32,16 +38,6 @@ const eventSchema = {
   },
   organizer: { '@type': 'Organization', name: 'Forbes Productions US', url: 'https://forbesproductions.us' },
 };
-
-const mediaFields = [
-  { type: 'text', name: 'name', label: 'Full name', required: true, half: true, autocomplete: 'name' },
-  { type: 'text', name: 'organisation', label: 'Media organisation / publication', required: true, half: true },
-  { type: 'email', name: 'email', label: 'Email', required: true, half: true, autocomplete: 'email' },
-  { type: 'tel', name: 'phone', label: 'Phone', half: true, autocomplete: 'tel' },
-  { type: 'url', name: 'links', label: 'Website / portfolio / social links' },
-  { type: 'checkboxes', name: 'coverage', label: 'Type of coverage', options: ['Photography', 'Video', 'Article', 'Social media', 'Other'] },
-  { type: 'textarea', name: 'notes', label: 'Additional notes', rows: 4 },
-] as const;
 
 const sponsorFields = [
   { type: 'text', name: 'name', label: 'Contact name', required: true, half: true, autocomplete: 'name' },
@@ -258,7 +254,7 @@ const sponsorFields = [
         </p>
       </div>
       <div class="form-body card" data-reveal style="--reveal-delay:110ms">
-        <StubForm id="media-application" fields={mediaFields as any} submitLabel="Submit media application" />
+        <TweebleForm form={pressForm} />
       </div>
     </div>
   </section>
