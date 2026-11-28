@@ -2,6 +2,7 @@
 import { site, socials, extraSocials, footerNav, credits, causes, poweredBy } from '../data/site';
 import { asset } from '../lib/media';
 import SocialIcon from './SocialIcon.astro';
+import { nextEventPath } from '../lib/tweeble';
 
 const logo = asset('forbes-lockup');
 const causeLogos = causes.map((cause) => ({ cause, a: asset(cause.media) }));
@@ -73,7 +74,7 @@ const year = new Date().getFullYear();
             {cause.blurb && <p class="ftr-blurb">{cause.blurb}</p>}
           </div>
         ))}
-        <a class="btn btn-ghost btn-sm" href="/events/stained-red-carpet#sponsor">Become a sponsor</a>
+        <a class="btn btn-ghost btn-sm" href={nextEventPath('#sponsor')}>Become a sponsor</a>
       </div>
     </div>
 

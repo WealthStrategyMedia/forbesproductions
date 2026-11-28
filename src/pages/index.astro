@@ -12,7 +12,7 @@ import { site } from '../data/site';
 import { press, services, natasha, brooke, bio } from '../data/content';
 import { upcomingEvents, pastEvents } from '../data/event';
 import TweebleEventCard from '../components/TweebleEventCard.astro';
-import { upcomingTweebleEvents } from '../lib/tweeble';
+import { upcomingTweebleEvents, nextEventPath } from '../lib/tweeble';
 
 const liveUpcoming = upcomingTweebleEvents();
 
@@ -314,7 +314,7 @@ const featured = press.slice(0, 3);
       </p>
       <div class="btn-row">
         <a class="btn btn-lg" href="/contact">Start a conversation</a>
-        <a class="btn btn-lg btn-ghost" href="/events/stained-red-carpet#sponsor">Become a sponsor</a>
+        <a class="btn btn-lg btn-ghost" href={nextEventPath('#sponsor')}>Become a sponsor</a>
       </div>
     </div>
   </section>

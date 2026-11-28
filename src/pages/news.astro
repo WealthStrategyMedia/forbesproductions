@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import PressCard from '../components/PressCard.astro';
 import { press } from '../data/content';
+import { nextEventPath } from '../lib/tweeble';
 
 const [lead, ...rest] = press;
 ---
@@ -66,7 +67,7 @@ const [lead, ...rest] = press;
       <h2>Covering the next one?</h2>
       <p class="lede">Apply for accreditation and red carpet access, or request assets and interviews.</p>
       <div class="btn-row">
-        <a class="btn btn-lg" href="/events/stained-red-carpet#press">Apply for press access</a>
+        <a class="btn btn-lg" href={nextEventPath('#press')}>Apply for press access</a>
         <a class="btn btn-lg btn-ghost" href="/contact">Contact the team</a>
       </div>
     </div>

@@ -11,7 +11,8 @@ import TweebleCheckout from '../../components/TweebleCheckout.astro';
 import PartnerStrip from '../../components/PartnerStrip.astro';
 import AffiliateCallout from '../../components/AffiliateCallout.astro';
 import { asset, maybeAsset } from '../../lib/media';
-import { tweebleEvents, isEventPast, money, ticketTiers, type TweebleEvent } from '../../lib/tweeble';
+import TweebleForm from '../../components/TweebleForm.astro';
+import { tweebleEvents, isEventPast, money, ticketTiers, getPressForm, type TweebleEvent } from '../../lib/tweeble';
 
 export function getStaticPaths() {
   return (tweebleEvents as TweebleEvent[]).map((event) => ({
@@ -23,6 +24,10 @@ export function getStaticPaths() {
 const { event } = Astro.props as { event: TweebleEvent };
 
 const past = isEventPast(event);
+
+// Press accreditation, live via Tweeble. Upcoming events only — there is
+// nothing to accredit for once an event has happened.
+const { form: pressForm } = await getPressForm();
 const cover = maybeAsset(event.coverKey) ?? asset('great-2-red-carpet');
 const tiers = ticketTiers(event);
 
@@ -143,6 +148,24 @@ const eventSchema = {
     </section>
   )}
 
+  {!past && (
+    <section class="section" id="press">
+      <div class="wrap form-wrap">
+        <div class="form-side" data-reveal>
+          <p class="eyebrow">Press &amp; media</p>
+          <h2>Media Coverage<br /><span class="em">Signup</span></h2>
+          <p class="lede">
+            Photographers, videographers, writers and creators — apply for accreditation and
+            carpet access.
+          </p>
+        </div>
+        <div class="form-body card" data-reveal style="--reveal-delay:110ms">
+          <TweebleForm form={pressForm} />
+        </div>
+      </div>
+    </section>
+  )}
+
   <PartnerStrip title="Our Partners" eyebrow="Powered by" />
 </Base>
 
@@ -238,8 +261,20 @@ const eventSchema = {
   }
   .sponsor-none a { color: var(--gold-soft); }
 
+  .form-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .form-side h2 { font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3.2rem); }
+  .form-side .em { font-style: italic; color: var(--gold-soft); }
+  .form-body { padding: clamp(1.5rem, 3vw, 2.5rem); }
+
   @media (max-width: 1000px) {
     .detail { grid-template-columns: 1fr; }
     .detail-buy { position: static; }
+    .form-wrap { grid-template-columns: 1fr; }
   }
 </style>

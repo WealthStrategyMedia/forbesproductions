@@ -161,6 +161,19 @@ export const isEventPast = (ev: TweebleEvent): boolean =>
   ev.isPast || (ev.endAt ? new Date(ev.endAt) : new Date(ev.eventDate)).getTime() < Date.now();
 
 export const upcomingTweebleEvents = () => tweebleEvents.filter((e) => !isEventPast(e));
+
+/**
+ * Where a site-wide "become a sponsor" or "apply for press" button should go.
+ *
+ * These used to be hard-coded at the February event, which meant they kept
+ * pointing at a past event after it happened — and at its stubbed forms. They
+ * follow the current event instead, and fall back to the events index when
+ * there is no upcoming one rather than linking to an anchor that is not there.
+ */
+export const nextEventPath = (hash: '#sponsor' | '#tickets' | '#press' | '' = '') => {
+  const next = upcomingTweebleEvents()[0];
+  return next ? `/events/${next.slug}${hash}` : '/events';
+};
 export const pastTweebleEvents = () => tweebleEvents.filter((e) => isEventPast(e));
 
 export const money = (cents: number | null | undefined, currency = 'USD') =>

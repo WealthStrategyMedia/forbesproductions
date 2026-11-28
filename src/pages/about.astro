@@ -9,6 +9,7 @@ import { about, capabilities, values, reliefPillars, brooke, bio, press } from '
 import galleries from '../data/galleries.json';
 import { causes } from '../data/site';
 import { asset } from '../lib/media';
+import { nextEventPath } from '../lib/tweeble';
 
 const reliefLogo = asset(causes[0].media);
 
@@ -159,7 +160,7 @@ const eventWall = galleries.items.redcarpet.slice(0, 9);
         <p class="prose">{about.relief.closing.body}</p>
         <div class="btn-row">
           <a class="btn" href={about.relief.href} target="_blank" rel="noopener noreferrer">Visit Relief Alliance</a>
-          <a class="btn btn-ghost" href="/events/stained-red-carpet#sponsor">Sponsor an event</a>
+          <a class="btn btn-ghost" href={nextEventPath('#sponsor')}>Sponsor an event</a>
         </div>
       </div>
     </div>
