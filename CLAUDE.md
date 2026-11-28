@@ -40,11 +40,11 @@ title/description/canonical, and pages without exactly one `<h1>`. Run it before
 
 ## Payment and form flows are intentionally broken
 
-The sponsor and training enquiry forms are rendered but inert, pending Tweeble. Each shows a
-`PendingNotice`. **Do not "fix" them into working submissions.**
+The sponsor enquiry form is rendered but inert, pending Tweeble. It shows a `PendingNotice`.
+**Do not "fix" it into a working submission.**
 
-**Live, not stubbed:** the contact form, the press accreditation form, the events feed, and
-ticket/sponsor checkout.
+**Live, not stubbed:** the contact form, the press accreditation form, the Book Brooke / training
+form, the events feed, and ticket/sponsor checkout.
 
 **Live forms use `TweebleForm.astro`, not `StubForm.astro`.** The field definition is fetched from
 Tweeble at build time by `getForm()` in `src/lib/tweeble.ts`, with a committed snapshot beside it as

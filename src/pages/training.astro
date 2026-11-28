@@ -3,25 +3,14 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Figure from '../components/Figure.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
-import StubForm from '../components/StubForm.astro';
+import TweebleForm from '../components/TweebleForm.astro';
 import { training } from '../data/content';
 import galleries from '../data/galleries.json';
+import { getBookingForm } from '../lib/tweeble';
 
-const fields = [
-  { type: 'text', name: 'name', label: 'Full name', required: true, half: true, autocomplete: 'name' },
-  { type: 'email', name: 'email', label: 'Email', required: true, half: true, autocomplete: 'email' },
-  { type: 'tel', name: 'phone', label: 'Phone', half: true, autocomplete: 'tel' },
-  {
-    type: 'select',
-    name: 'interest',
-    label: 'I&rsquo;m interested in',
-    half: true,
-    required: true,
-    options: ['Kundalini Yoga (Zoom, Tuesdays)', 'Personal training', 'Group fitness class', 'BollyX', 'Corporate / expo booking', 'Charity programme'],
-  },
-  { type: 'textarea', name: 'message', label: 'Tell us about your goals', rows: 4 },
-  { type: 'consent', name: 'consent', label: 'I agree to the <a href="/privacy-policy">Privacy Policy</a> and understand my information will be used to respond to my request.', required: true },
-] as const;
+// Live: the field list comes from Tweeble and submissions post straight there.
+const { form: bookingForm, live: bookingLive } = await getBookingForm();
+if (!bookingLive) console.warn('[training] rendered from the committed form snapshot.');
 ---
 
 <Base
@@ -97,7 +86,7 @@ const fields = [
         <Figure media="bollyx-instruction-brooke-forbes" alt="Brooke Forbes teaching BollyX" ratio="4 / 3" sizes="(max-width: 1000px) 92vw, 34vw" class="side-fig" />
       </div>
       <div class="form-body card" data-reveal style="--reveal-delay:110ms">
-        <StubForm id="training-enquiry" fields={fields as any} submitLabel="Send enquiry" />
+        <TweebleForm form={bookingForm} />
       </div>
     </div>
   </section>

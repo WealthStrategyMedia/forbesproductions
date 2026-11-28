@@ -21,7 +21,7 @@ This document lists every place that needs to change when Tweeble is switched on
 | 4 | Sponsor enquiry form | `/events/stained-red-carpet#sponsor-form` | `StubForm.astro` | Validates, then reports "not connected" |
 | ~~5~~ | ~~Media accreditation form~~ | `/events/stained-red-carpet#press` | **live** — `TweebleForm.astro` | Posts to Tweeble form `bfb79c49` |
 | ~~6~~ | ~~Contact form~~ | `/contact` | `TweebleForm.astro` | **LIVE** — really submits to Tweeble |
-| 7 | Training enquiry form | `/training#enquire` | `StubForm.astro` | Same |
+| ~~7~~ | ~~Training enquiry form~~ | `/training#enquire` | **live** — `TweebleForm.astro` | Posts to Tweeble form `0cf4880a` |
 | 8 | Event gallery access code | `/event-gallery` | inline script in the page | Always shows the preview gallery |
 | 9 | Event gallery uploads | `/event-gallery` | disabled buttons | Buttons are `disabled` |
 

@@ -15,6 +15,7 @@
  */
 import contactSnapshot from '../data/tweeble-contact-form.json';
 import pressSnapshot from '../data/tweeble-press-form.json';
+import bookingSnapshot from '../data/tweeble-booking-form.json';
 
 export type TweebleField = {
   id: string;
@@ -43,6 +44,7 @@ const FORMS_BASE =
 
 export const CONTACT_FORM_URL = `${FORMS_BASE}/c1b65c99-dd16-44a4-b6d2-ff3061798c01`;
 export const PRESS_FORM_URL = `${FORMS_BASE}/bfb79c49-e573-4bbb-9d1d-93fdcf0d4af2`;
+export const BOOKING_FORM_URL = `${FORMS_BASE}/0cf4880a-3220-48ab-be0c-14833ab23328`;
 
 /** Types that carry no input and are rendered as copy rather than a control. */
 export const STATIC_FIELD_TYPES = new Set(['heading', 'paragraph']);
@@ -82,6 +84,7 @@ async function getForm(
 
 export const getContactForm = () => getForm('contact form', CONTACT_FORM_URL, contactSnapshot);
 export const getPressForm = () => getForm('press form', PRESS_FORM_URL, pressSnapshot);
+export const getBookingForm = () => getForm('booking form', BOOKING_FORM_URL, bookingSnapshot);
 
 /* ───────────────────────────────────────────────────────────────── events ── */
 
